@@ -12,7 +12,7 @@ const DashboardPage = lazy(() => import("./pages/dashboard/DashboardPage"));
 const LeadsPage = lazy(() => import("./pages/leads/LeadsPage"));
 const LeadDetailsPage = lazy(() => import("./pages/leads/LeadDetailsPage"));
 const PropertiesPage = lazy(() => import("./pages/properties/PropertiesPage"));
-// const FollowUpsPage = lazy(() => import("./pages/followUps/FollowUpsPage"));
+const FollowUpsPage = lazy(() => import("./pages/followUps/FollowUpsPage"));
 // const AreasPage = lazy(() => import("./pages/settings/AreasPage"));
 // const LeadSourcesPage = lazy(() => import("./pages/settings/LeadSourcesPage"));
 // const TeamPage = lazy(() => import("./pages/team/TeamPage"));
@@ -79,7 +79,7 @@ export default function App() {
               <Route path="/leads" element={<LeadsPage />} />
               <Route path="/leads/:id" element={<LeadDetailsPage />} />
               <Route path="/properties" element={<PropertiesPage />} />
-              {/* <Route path="/follow-ups" element={<FollowUpsPage />} /> */}
+              <Route path="/follow-ups" element={<FollowUpsPage />} />
               {/* <Route path="/areas" element={<AreasPage />} /> */}
               {/* <Route path="/lead-sources" element={<LeadSourcesPage />} /> */}
 

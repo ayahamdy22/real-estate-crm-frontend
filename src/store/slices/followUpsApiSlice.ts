@@ -24,6 +24,13 @@ export interface FollowUp {
   };
 }
 
+export interface FollowUpStats {
+  overdue: number;
+  dueToday: number;
+  pending: number;
+  completed: number;
+}
+
 export interface PaginatedFollowUpsResponse {
   status: string;
   results: number;
@@ -36,6 +43,12 @@ export interface PaginatedFollowUpsResponse {
 export interface CreateFollowUpRequest {
   leadId: number;
   dueAt: string;
+  notes?: string;
+}
+
+export interface UpdateFollowUpRequest {
+  id: number;
+  dueAt?: string;
   notes?: string;
 }
 
@@ -77,6 +90,14 @@ export const followUpsApiSlice = apiSlice.injectEndpoints({
           : [{ type: "FollowUp", id: "LIST" }],
     }),
 
+    getFollowUpStats: builder.query<FollowUpStats, void>({
+      query: () => ({
+        url: "/follow-ups/stats",
+        method: "GET",
+      }),
+      providesTags: [{ type: "FollowUp", id: "LIST" }],
+    }),
+
     createFollowUp: builder.mutation<FollowUp, CreateFollowUpRequest>({
       query: (body) => ({
         url: "/follow-ups",
@@ -89,6 +110,26 @@ export const followUpsApiSlice = apiSlice.injectEndpoints({
       invalidatesTags: (_result, _error, { leadId }) => [
         { type: "FollowUp", id: "LIST" },
         { type: "Lead", id: leadId },
+        { type: "Lead", id: "LIST" },
+        "Dashboard",
+      ],
+    }),
+
+    updateFollowUp: builder.mutation<FollowUp, UpdateFollowUpRequest>({
+      query: ({ id, ...body }) => ({
+        url: `/follow-ups/${id}`,
+        method: "PATCH",
+        body: {
+          ...body,
+          ...(body.dueAt ? { dueAt: new Date(body.dueAt).toISOString() } : {}),
+        },
+      }),
+      invalidatesTags: (result, _error, { id }) => [
+        { type: "FollowUp", id },
+        { type: "FollowUp", id: "LIST" },
+        ...(result?.leadId
+          ? [{ type: "Lead" as const, id: result.leadId }]
+          : []),
         { type: "Lead", id: "LIST" },
         "Dashboard",
       ],
@@ -118,6 +159,8 @@ export const followUpsApiSlice = apiSlice.injectEndpoints({
 
 export const {
   useGetFollowUpsQuery,
+  useGetFollowUpStatsQuery,
   useCreateFollowUpMutation,
+  useUpdateFollowUpMutation,
   useUpdateFollowUpStatusMutation,
 } = followUpsApiSlice;
