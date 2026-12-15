@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Plus, Building2, ChevronLeft, ChevronRight } from "lucide-react";
+import { Plus, Building2 } from "lucide-react";
 import {
   useGetPropertiesQuery,
   useDeletePropertyMutation,
@@ -10,11 +10,12 @@ import {
 import { useGetAreasQuery } from "../../store/slices/areasApiSlice";
 import { useAppDispatch, useAppSelector } from "../../store/store";
 import { showNotification } from "../../store/slices/uiSlice";
-import { extractArray } from "../../utils";
+import { extractArray } from "../../common/utils";
 import PropertyCard from "../../components/properties/PropertyCard";
 import PropertyFiltersBar from "../../components/properties/PropertyFiltersBar";
 import { PropertyFormModal } from "../../components/properties/form";
 import PropertyDetailsModal from "../../components/properties/details/PropertyDetailsModal";
+import PaginationBar from "../../common/ui/PaginationBar";
 
 export default function PropertiesPage() {
   const dispatch = useAppDispatch();
@@ -223,36 +224,13 @@ export default function PropertiesPage() {
       )}
 
       {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-3.5 text-xs text-slate-600 sm:flex-row">
-          <p>
-            Page <span className="font-bold text-slate-900">{page}</span> of{" "}
-            <span className="font-bold text-slate-900">{totalPages}</span> (
-            {totalCount} total units)
-          </p>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              disabled={page <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
-            >
-              <ChevronLeft className="h-4 w-4" />
-              <span>Previous</span>
-            </button>
-            <button
-              type="button"
-              disabled={page >= totalPages}
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
-            >
-              <span>Next</span>
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-      )}
+      <PaginationBar
+        page={page}
+        totalPages={totalPages}
+        totalCount={totalCount}
+        itemLabel="units"
+        onPageChange={setPage}
+      />
 
       <PropertyDetailsModal
         key={viewingProperty ? `view-${viewingProperty.id}` : "view-closed"}
@@ -264,6 +242,7 @@ export default function PropertiesPage() {
           setIsModalOpen(true);
         }}
       />
+
       <PropertyFormModal
         key={
           isModalOpen
@@ -273,6 +252,7 @@ export default function PropertiesPage() {
         isOpen={isModalOpen}
         editingProperty={editingProperty}
         onClose={() => setIsModalOpen(false)}
+        onCreated={(newProp) => setViewingProperty(newProp)}
       />
     </div>
   );

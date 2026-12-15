@@ -10,8 +10,11 @@ import {
   UserCheck,
 } from "lucide-react";
 import { type Property } from "../../store/slices/propertiesApiSlice";
-import { PROPERTY_TYPES_CONFIG, PROPERTY_STATUS_CONFIG } from "../../constants";
-import { formatCompactPrice, getPropertyImageUrl } from "../../utils";
+import {
+  PROPERTY_TYPES_CONFIG,
+  PROPERTY_STATUS_CONFIG,
+} from "../../common/constants";
+import { formatCompactPrice, getPropertyImageUrl } from "../../common/utils";
 
 interface PropertyCardProps {
   property: Property;

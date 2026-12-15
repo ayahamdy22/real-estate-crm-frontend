@@ -14,7 +14,7 @@ import {
 import { useRegisterMutation } from "../../store/slices/authApiSlice";
 import { useAppDispatch } from "../../store/store";
 import { showNotification } from "../../store/slices/uiSlice";
-import { validateEnglishEmail, validatePassword } from "../../utils";
+import { validateEnglishEmail, validatePassword } from "../../common/utils";
 
 export default function RegisterPage() {
   const navigate = useNavigate();

@@ -72,6 +72,35 @@ export interface PropertyInteraction {
   createdAt: string;
 }
 
+export interface PropertyMatchedLeadItem {
+  matchId: number | null;
+  matchStatus: MatchStatus | null;
+  score: number;
+  isExactMatch: boolean;
+  reasons: string[];
+  lead: {
+    id: number;
+    name: string;
+    phone: string;
+    status: string;
+    budgetMin?: number | string | null;
+    budgetMax?: number | string | null;
+    propertyType?: string | null;
+    bedroomsMin?: number | null;
+    bedroomsMax?: number | null;
+    preferredAreas?: { area?: { id: number; name: string } }[];
+    owner?: { id: number; name: string } | null;
+  };
+}
+
+export interface PropertyMatchingLeadsResponse {
+  status: string;
+  propertyId: number;
+  matchesCount: number;
+  nearestCount: number;
+  data: PropertyMatchedLeadItem[];
+}
+
 export const matchingApiSlice = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     runLeadMatching: builder.mutation<RunMatchingResponse, number>({
@@ -160,6 +189,18 @@ export const matchingApiSlice = apiSlice.injectEndpoints({
         "Dashboard",
       ],
     }),
+
+    // GET /matching/properties/:propertyId/leads
+    getMatchingLeadsForProperty: builder.query<
+      PropertyMatchingLeadsResponse,
+      number
+    >({
+      query: (propertyId) => `/matching/properties/${propertyId}/leads`,
+      providesTags: (_result, _error, propertyId) => [
+        { type: "Property", id: propertyId },
+        { type: "Lead", id: "LIST" },
+      ],
+    }),
   }),
 });
 
@@ -170,4 +211,5 @@ export const {
   useRecordPropertyInteractionMutation,
   useGetLeadPropertyInteractionsQuery,
   useReleasePropertyReservationMutation,
+  useGetMatchingLeadsForPropertyQuery,
 } = matchingApiSlice;

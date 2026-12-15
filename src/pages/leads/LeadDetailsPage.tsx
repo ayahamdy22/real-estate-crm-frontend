@@ -14,7 +14,7 @@ import {
 } from "../../store/slices/leadsApiSlice";
 import { useAppDispatch } from "../../store/store";
 import { showNotification } from "../../store/slices/uiSlice";
-import { LEAD_STATUS_CONFIG } from "../../constants";
+import { LEAD_STATUS_CONFIG } from "../../common/constants";
 import LeadProfileHeader from "../../components/leads/details/LeadProfileHeader";
 import LeadInteractionsTab from "../../components/leads/details/LeadInteractionsTab";
 import LeadPropertyInteractions from "../../components/leads/details/LeadPropertyInteractions";

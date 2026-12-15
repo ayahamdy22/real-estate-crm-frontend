@@ -1,6 +1,6 @@
 import { Share2, UserCheck, FileText } from "lucide-react";
-import { VALIDATION_LIMITS } from "../../../constants";
-import { type LeadFormErrors } from "../../../utils";
+import { VALIDATION_LIMITS } from "../../../common/constants";
+import { type LeadFormErrors } from "../../../common/utils";
 import {
   type LeadFormState,
   type SelectItem,

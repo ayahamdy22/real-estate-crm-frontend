@@ -1,4 +1,4 @@
-import { type LeadStatus } from "../store/slices/leadsApiSlice";
+import { type LeadStatus } from "../../store/slices/leadsApiSlice";
 
 export interface LeadStatusStyle {
   label: string;

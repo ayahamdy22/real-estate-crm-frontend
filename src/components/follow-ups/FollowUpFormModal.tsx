@@ -2,14 +2,14 @@ import { useState, type FormEvent } from "react";
 import { X, Loader2, CalendarPlus, User, FileText } from "lucide-react";
 import { useCreateFollowUpMutation } from "../../store/slices/followUpsApiSlice";
 import { useGetLeadsQuery } from "../../store/slices/leadsApiSlice";
-import { VALIDATION_LIMITS } from "../../constants";
+import { VALIDATION_LIMITS } from "../../common/constants";
 import { useAppDispatch } from "../../store/store";
 import { showNotification } from "../../store/slices/uiSlice";
 import {
   getLocalDatetimeNow,
   isNotPastDatetime,
   getApiErrorMessage,
-} from "../../utils";
+} from "../../common/utils";
 
 interface FollowUpFormModalProps {
   isOpen: boolean;

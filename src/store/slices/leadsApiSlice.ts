@@ -117,6 +117,7 @@ export interface LeadFilterParams {
   sort?: string;
   page?: number;
   limit?: number;
+  search?: string;
 }
 
 export const leadsApiSlice = apiSlice.injectEndpoints({

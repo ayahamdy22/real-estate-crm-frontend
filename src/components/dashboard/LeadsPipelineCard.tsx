@@ -1,4 +1,4 @@
-import { LEAD_STATUS_CONFIG, LEAD_STAGES_ORDER } from "../../constants";
+import { LEAD_STATUS_CONFIG, LEAD_STAGES_ORDER } from "../../common/constants";
 
 interface LeadsPipelineCardProps {
   pipeline: Record<string, number>;

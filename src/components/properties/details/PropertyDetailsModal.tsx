@@ -18,10 +18,11 @@ import {
 import {
   PROPERTY_TYPES_CONFIG,
   PROPERTY_STATUS_CONFIG,
-} from "../../../constants";
-import { formatCompactPrice, getPropertyImageUrl } from "../../../utils";
+} from "../../../common/constants";
+import { formatCompactPrice, getPropertyImageUrl } from "../../../common/utils";
 import PropertyReservationSection from "./PropertyReservationSection";
 import PropertyImageLightbox from "./PropertyImageLightbox";
+import PropertyMatchingLeadsSection from "./PropertyMatchingLeadsSection";
 
 interface PropertyDetailsModalProps {
   property: Property | null;
@@ -66,6 +67,10 @@ export default function PropertyDetailsModal({
     if (images.length <= 1) return;
     setActiveIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
   }, [images.length]);
+
+  const [preselectedLeadId, setPreselectedLeadId] = useState<number | null>(
+    null,
+  );
 
   useEffect(() => {
     if (!property) return;
@@ -308,7 +313,16 @@ export default function PropertyDetailsModal({
               </div>
             </div>
 
-            <PropertyReservationSection property={activeProperty} />
+            <PropertyReservationSection
+              property={activeProperty}
+              preselectedLeadId={preselectedLeadId}
+            />
+
+            <PropertyMatchingLeadsSection
+              propertyId={activeProperty.id}
+              isAvailable={activeProperty.status === "AVAILABLE"}
+              onQuickReserve={(leadId) => setPreselectedLeadId(leadId)}
+            />
 
             {activeProperty.description && (
               <div>

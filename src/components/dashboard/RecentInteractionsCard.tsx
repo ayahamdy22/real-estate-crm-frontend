@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { type RecentInteractionItem } from "../../store/slices/analyticsApiSlice";
-import { getInteractionConfig } from "../../constants";
+import { getInteractionConfig } from "../../common/constants";
 
 interface RecentInteractionsCardProps {
   interactions: RecentInteractionItem[];

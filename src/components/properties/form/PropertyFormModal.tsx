@@ -22,8 +22,8 @@ import {
   PROPERTY_STATUS_CONFIG,
   PROPERTY_STATUS_LIST,
   VALIDATION_LIMITS,
-} from "../../../constants";
-import { extractArray } from "../../../utils";
+} from "../../../common/constants";
+import { extractArray } from "../../../common/utils";
 import { useAppDispatch } from "../../../store/store";
 import { showNotification } from "../../../store/slices/uiSlice";
 import PropertyImagesSection from "./PropertyImagesSection";
@@ -32,12 +32,14 @@ interface PropertyFormModalProps {
   isOpen: boolean;
   editingProperty: Property | null;
   onClose: () => void;
+  onCreated?: (createdProperty: Property) => void;
 }
 
 export default function PropertyFormModal({
   isOpen,
   editingProperty,
   onClose,
+  onCreated,
 }: PropertyFormModalProps) {
   const dispatch = useAppDispatch();
   const { data: areasRes } = useGetAreasQuery(undefined, { skip: !isOpen });
@@ -192,8 +194,9 @@ export default function PropertyFormModal({
             message: "Property updated successfully.",
           }),
         );
+        onClose();
       } else {
-        await createProperty({
+        const newProp = await createProperty({
           ...basePayload,
           ...(imageUrls.length > 0 && { images: imageUrls }),
           ...(selectedFiles.length > 0 && { imagesFiles: selectedFiles }),
@@ -204,8 +207,9 @@ export default function PropertyFormModal({
             message: "New property added to inventory!",
           }),
         );
+        onClose();
+        onCreated?.(newProp);
       }
-      onClose();
     } catch (err: unknown) {
       const msg =
         (err as { data?: { message?: string | string[] } })?.data?.message ||

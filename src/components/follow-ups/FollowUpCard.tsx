@@ -15,8 +15,11 @@ import {
   type FollowUp,
   type FollowUpStatus,
 } from "../../store/slices/followUpsApiSlice";
-import { FOLLOW_UP_STATUS_CONFIG, LEAD_STATUS_CONFIG } from "../../constants";
-import { formatDateTime } from "../../utils";
+import {
+  FOLLOW_UP_STATUS_CONFIG,
+  LEAD_STATUS_CONFIG,
+} from "../../common/constants";
+import { formatDateTime } from "../../common/utils";
 import { useState } from "react";
 
 interface FollowUpCardProps {

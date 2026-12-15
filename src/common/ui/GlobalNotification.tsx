@@ -54,7 +54,7 @@ export default function GlobalNotification() {
   return (
     <div
       role="alert"
-      className="fixed top-5 right-5 z-50 w-full max-w-sm animate-fade-in"
+      className="fixed top-5 right-5 z-70 w-full max-w-sm animate-fade-in"
     >
       <div
         className={`flex items-start gap-3 rounded-xl border p-4 shadow-lg ${currentStyle.container}`}

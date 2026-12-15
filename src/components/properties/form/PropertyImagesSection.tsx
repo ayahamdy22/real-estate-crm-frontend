@@ -1,7 +1,7 @@
 import { type ChangeEvent } from "react";
 import { UploadCloud, Trash2, Link2, Plus } from "lucide-react";
 import { type PropertyImage } from "../../../store/slices/propertiesApiSlice";
-import { getPropertyImageUrl } from "../../../utils";
+import { getPropertyImageUrl } from "../../../common/utils";
 
 interface PropertyImagesSectionProps {
   existingImages: PropertyImage[];

@@ -1,6 +1,6 @@
 import { type LeadBySourceStat } from "../../store/slices/analyticsApiSlice";
 import { type PropertyStatus } from "../../store/slices/propertiesApiSlice";
-import { PROPERTY_STATUS_CONFIG } from "../../constants";
+import { PROPERTY_STATUS_CONFIG } from "../../common/constants";
 
 interface PropertiesAndSourcesCardProps {
   propertiesBreakdown: Record<PropertyStatus, number>;

@@ -5,8 +5,8 @@ import {
   PROPERTY_TYPES_LIST,
   CURRENCY_OPTIONS,
   type CurrencyCode,
-} from "../../../constants";
-import { type LeadFormErrors } from "../../../utils";
+} from "../../../common/constants";
+import { type LeadFormErrors } from "../../../common/utils";
 import { type LeadFormState, type SelectItem } from "./useLeadForm";
 
 interface LeadPreferencesFieldsProps {

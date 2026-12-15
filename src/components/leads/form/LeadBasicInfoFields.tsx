@@ -4,8 +4,8 @@ import {
   LEAD_STATUS_CONFIG,
   LEAD_STAGES_ORDER,
   VALIDATION_LIMITS,
-} from "../../../constants";
-import { type LeadFormErrors } from "../../../utils";
+} from "../../../common/constants";
+import { type LeadFormErrors } from "../../../common/utils";
 import { type LeadFormState } from "./useLeadForm";
 
 interface LeadBasicInfoFieldsProps {

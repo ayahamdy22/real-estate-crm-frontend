@@ -8,7 +8,7 @@ import {
   PROPERTY_TYPES_LIST,
   PROPERTY_STATUS_CONFIG,
   PROPERTY_STATUS_LIST,
-} from "../../constants";
+} from "../../common/constants";
 
 interface AreaOption {
   id: number;

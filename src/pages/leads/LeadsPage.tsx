@@ -1,12 +1,5 @@
 import { useEffect, useState } from "react";
-import {
-  Plus,
-  Search,
-  Filter,
-  ChevronLeft,
-  ChevronRight,
-  RotateCcw,
-} from "lucide-react";
+import { Plus, Search, Filter, RotateCcw } from "lucide-react";
 import {
   useGetLeadsQuery,
   useUpdateLeadMutation,
@@ -18,9 +11,10 @@ import { useGetLeadSourcesQuery } from "../../store/slices/leadSourcesApiSlice";
 import { useGetDashboardOverviewQuery } from "../../store/slices/analyticsApiSlice";
 import { useAppDispatch, useAppSelector } from "../../store/store";
 import { showNotification } from "../../store/slices/uiSlice";
-import { LEAD_STATUS_CONFIG, LEAD_STAGES_ORDER } from "../../constants";
+import { LEAD_STATUS_CONFIG, LEAD_STAGES_ORDER } from "../../common/constants";
 import LeadsTable from "../../components/leads/LeadsTable";
 import LeadFormModal from "../../components/leads/LeadFormModal";
+import PaginationBar from "../../common/ui/PaginationBar";
 
 const ALL_STAGES: ("ALL" | LeadStatus)[] = ["ALL", ...LEAD_STAGES_ORDER];
 
@@ -47,7 +41,7 @@ export default function LeadsPage() {
     const timer = setTimeout(() => {
       setDebouncedSearch(searchInput.trim());
       setPage(1);
-    }, 350);
+    }, 150);
     return () => clearTimeout(timer);
   }, [searchInput]);
 
@@ -60,7 +54,7 @@ export default function LeadsPage() {
     limit: 10,
     ...(selectedStatus !== "ALL" && { status: selectedStatus }),
     ...(selectedSourceId && { sourceId: Number(selectedSourceId) }),
-    ...(debouncedSearch && { name: debouncedSearch }),
+    ...(debouncedSearch && { search: debouncedSearch }),
   });
 
   const { data: overview } = useGetDashboardOverviewQuery();
@@ -212,7 +206,7 @@ export default function LeadsPage() {
             type="text"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Search by client name..."
+            placeholder="Search by client name or phone..."
             className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pr-4 pl-10 text-sm text-slate-900 placeholder-slate-400 transition focus:border-brand-600 focus:bg-white focus:ring-2 focus:ring-brand-600/20 focus:outline-none"
           />
         </div>
@@ -280,37 +274,13 @@ export default function LeadsPage() {
       )}
 
       {/* Pagination Footer */}
-      {totalPages > 1 && (
-        <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-3.5 text-xs text-slate-600 sm:flex-row">
-          <p>
-            Showing page{" "}
-            <span className="font-bold text-slate-900">{page}</span> of{" "}
-            <span className="font-bold text-slate-900">{totalPages}</span> (
-            {totalCount} total leads)
-          </p>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              disabled={page <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
-            >
-              <ChevronLeft className="h-4 w-4" />
-              <span>Previous</span>
-            </button>
-            <button
-              type="button"
-              disabled={page >= totalPages}
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
-            >
-              <span>Next</span>
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-      )}
+      <PaginationBar
+        page={page}
+        totalPages={totalPages}
+        totalCount={totalCount}
+        itemLabel="leads"
+        onPageChange={setPage}
+      />
 
       {/* Create / Edit Modal */}
       <LeadFormModal

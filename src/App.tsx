@@ -3,7 +3,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import PublicOnlyRoute from "./routes/PublicOnlyRoute";
 import MainLayout from "./components/layout/MainLayout";
-import GlobalNotification from "./components/ui/GlobalNotification";
+import GlobalNotification from "./common/ui/GlobalNotification";
 
 // 1. Lazy-loaded pages for optimal bundle splitting
 const LoginPage = lazy(() => import("./pages/auth/LoginPage"));

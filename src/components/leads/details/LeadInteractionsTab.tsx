@@ -8,10 +8,10 @@ import {
   VALIDATION_LIMITS,
   getInteractionConfig,
   type InteractionType,
-} from "../../../constants";
+} from "../../../common/constants";
 import { useAppDispatch } from "../../../store/store";
 import { showNotification } from "../../../store/slices/uiSlice";
-import { formatDateTime } from "../../../utils/formatters";
+import { formatDateTime } from "../../../common/utils/formatters";
 
 interface LeadInteractionsTabProps {
   leadId: number;

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   UserCheck,
   Phone,
@@ -17,10 +17,12 @@ import { useGetLeadsQuery } from "../../../store/slices/leadsApiSlice";
 
 interface PropertyReservationSectionProps {
   property: Property;
+  preselectedLeadId?: number | null;
 }
 
 export default function PropertyReservationSection({
   property,
+  preselectedLeadId,
 }: PropertyReservationSectionProps) {
   const [isReserveFormOpen, setIsReserveFormOpen] = useState(false);
   const [selectedLeadId, setSelectedLeadId] = useState<string>("");
@@ -29,6 +31,19 @@ export default function PropertyReservationSection({
     type: "success" | "error";
     message: string;
   } | null>(null);
+
+  const [prevPreselectedId, setPrevPreselectedId] = useState<
+    number | null | undefined
+  >(preselectedLeadId);
+
+  if (preselectedLeadId !== prevPreselectedId) {
+    setPrevPreselectedId(preselectedLeadId);
+    if (preselectedLeadId && property.status === "AVAILABLE") {
+      setFeedback(null);
+      setSelectedLeadId(String(preselectedLeadId));
+      setIsReserveFormOpen(true);
+    }
+  }
 
   const { data: leadsRes, isLoading: isLoadingLeads } = useGetLeadsQuery(
     { page: 1, limit: 100 },

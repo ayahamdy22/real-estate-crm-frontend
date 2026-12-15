@@ -1,6 +1,6 @@
 import { BookmarkCheck, MapPin, User, Calendar } from "lucide-react";
 import { useGetLeadPropertyInteractionsQuery } from "../../../store/slices/matchingApiSlice";
-import { formatCompactPrice, formatDateTime } from "../../../utils";
+import { formatCompactPrice, formatDateTime } from "../../../common/utils";
 
 interface LeadPropertyInteractionsTabProps {
   leadId: number;

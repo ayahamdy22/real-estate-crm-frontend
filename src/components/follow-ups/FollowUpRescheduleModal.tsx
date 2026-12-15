@@ -4,7 +4,7 @@ import {
   type FollowUp,
   useUpdateFollowUpMutation,
 } from "../../store/slices/followUpsApiSlice";
-import { VALIDATION_LIMITS } from "../../constants";
+import { VALIDATION_LIMITS } from "../../common/constants";
 import { useAppDispatch } from "../../store/store";
 import { showNotification } from "../../store/slices/uiSlice";
 import {
@@ -12,7 +12,7 @@ import {
   toLocalDatetimeValue,
   isNotPastDatetime,
   getApiErrorMessage,
-} from "../../utils";
+} from "../../common/utils";
 
 interface FollowUpRescheduleModalProps {
   followUp: FollowUp | null;

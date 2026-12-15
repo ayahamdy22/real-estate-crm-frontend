@@ -1,5 +1,5 @@
 import { type LeadStatus } from "../../store/slices/leadsApiSlice";
-import { LEAD_STATUS_CONFIG } from "../../constants";
+import { LEAD_STATUS_CONFIG } from "../../common/constants";
 
 export default function LeadStatusBadge({ status }: { status: LeadStatus }) {
   const cfg = LEAD_STATUS_CONFIG[status] || LEAD_STATUS_CONFIG.INQUIRY;

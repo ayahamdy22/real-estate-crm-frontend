@@ -1,7 +1,7 @@
 import {
   type PropertyType,
   type PropertyStatus,
-} from "../store/slices/propertiesApiSlice";
+} from "../../store/slices/propertiesApiSlice";
 
 export const PROPERTY_TYPES_CONFIG: Record<PropertyType, { label: string }> = {
   APARTMENT: { label: "Apartment" },

@@ -1,12 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import {
-  Plus,
-  Search,
-  CalendarCheck2,
-  ChevronLeft,
-  ChevronRight,
-  RotateCcw,
-} from "lucide-react";
+import { useEffect, useState } from "react";
+import { Plus, Search, CalendarCheck2, RotateCcw } from "lucide-react";
 import {
   useGetFollowUpsQuery,
   useGetFollowUpStatsQuery,
@@ -19,27 +12,17 @@ import { showNotification } from "../../store/slices/uiSlice";
 import {
   FOLLOW_UP_STATUS_CONFIG,
   FOLLOW_UP_STATUS_ORDER,
-} from "../../constants";
+} from "../../common/constants";
 import FollowUpCard from "../../components/follow-ups/FollowUpCard";
 import FollowUpFormModal from "../../components/follow-ups/FollowUpFormModal";
 import FollowUpRescheduleModal from "../../components/follow-ups/FollowUpRescheduleModal";
 import FollowUpStatsStrip from "../../components/follow-ups/FollowUpStatsStrip";
+import PaginationBar from "../../common/ui/PaginationBar";
 
 const STATUS_TABS: ("ALL" | FollowUpStatus)[] = [
   "ALL",
   ...FOLLOW_UP_STATUS_ORDER,
 ];
-
-function getPriorityRank(item: FollowUp): number {
-  const isPast = new Date(item.dueAt).getTime() < Date.now();
-  if (item.status === "OVERDUE" || (item.status === "PENDING" && isPast)) {
-    return 0; // المتأخر / اللي معاده عدّى أولاً
-  }
-  if (item.status === "PENDING") {
-    return 1; // القادم اللي عليه الدور ثانياً
-  }
-  return 2; // المكتمل أو الملغي في الآخر
-}
 
 export default function FollowUpsPage() {
   const dispatch = useAppDispatch();
@@ -60,7 +43,7 @@ export default function FollowUpsPage() {
     const timer = setTimeout(() => {
       setDebouncedNotes(searchInput.trim());
       setPage(1);
-    }, 350);
+    }, 150);
     return () => clearTimeout(timer);
   }, [searchInput]);
 
@@ -80,28 +63,7 @@ export default function FollowUpsPage() {
 
   const [updateStatus] = useUpdateFollowUpStatusMutation();
 
-  const rawFollowUps = useMemo(
-    () => followUpsRes?.data || [],
-    [followUpsRes?.data],
-  );
-
-  const followUps = useMemo(() => {
-    const copy = [...rawFollowUps];
-    copy.sort((a, b) => {
-      const rankDiff = getPriorityRank(a) - getPriorityRank(b);
-      if (rankDiff !== 0) return rankDiff;
-
-      const timeA = new Date(a.dueAt).getTime();
-      const timeB = new Date(b.dueAt).getTime();
-
-      if (getPriorityRank(a) === 2) {
-        return timeB - timeA; // المكتمل/الملغي الأحدث أولاً
-      }
-      return timeA - timeB; // المتأخر والقادم الأقرب ميعاداً أولاً
-    });
-    return copy;
-  }, [rawFollowUps]);
-
+  const followUps = followUpsRes?.data || [];
   const totalPages = followUpsRes?.totalPages || 1;
   const totalCount = followUpsRes?.total || 0;
 
@@ -270,36 +232,13 @@ export default function FollowUpsPage() {
       )}
 
       {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-3.5 text-xs text-slate-600 sm:flex-row">
-          <p>
-            Page <span className="font-bold text-slate-900">{page}</span> of{" "}
-            <span className="font-bold text-slate-900">{totalPages}</span> (
-            {totalCount} total tasks)
-          </p>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              disabled={page <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
-            >
-              <ChevronLeft className="h-4 w-4" />
-              <span>Previous</span>
-            </button>
-            <button
-              type="button"
-              disabled={page >= totalPages}
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
-            >
-              <span>Next</span>
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-      )}
+      <PaginationBar
+        page={page}
+        totalPages={totalPages}
+        totalCount={totalCount}
+        itemLabel="tasks"
+        onPageChange={setPage}
+      />
 
       {/* Create Schedule Modal */}
       <FollowUpFormModal

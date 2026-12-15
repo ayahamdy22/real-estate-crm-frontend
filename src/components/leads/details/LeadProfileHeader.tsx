@@ -19,8 +19,8 @@ import {
   LEAD_STATUS_CONFIG,
   LEAD_STAGES_ORDER,
   PROPERTY_TYPES_CONFIG,
-} from "../../../constants";
-import { formatBudgetRange } from "../../../utils/formatters";
+} from "../../../common/constants";
+import { formatBudgetRange } from "../../../common/utils/formatters";
 
 interface LeadProfileHeaderProps {
   lead: Lead;

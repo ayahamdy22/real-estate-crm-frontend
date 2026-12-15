@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Phone, MapPin, Pencil, Trash2, Users, Sparkles } from "lucide-react";
 import { type Lead, type LeadStatus } from "../../store/slices/leadsApiSlice";
-import { LEAD_STATUS_CONFIG, LEAD_STAGES_ORDER } from "../../constants";
+import { LEAD_STATUS_CONFIG, LEAD_STAGES_ORDER } from "../../common/constants";
 
 interface LeadsTableProps {
   leads: Lead[];

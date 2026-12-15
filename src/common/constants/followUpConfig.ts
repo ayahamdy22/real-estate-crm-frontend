@@ -1,4 +1,4 @@
-import { type FollowUpStatus } from "../store/slices/followUpsApiSlice";
+import { type FollowUpStatus } from "../../store/slices/followUpsApiSlice";
 
 export interface FollowUpStatusStyle {
   label: string;

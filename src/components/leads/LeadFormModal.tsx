@@ -34,6 +34,7 @@ function LeadFormContent({
   const {
     form,
     errors,
+    submitError,
     currency,
     setCurrency,
     updateField,
@@ -117,6 +118,11 @@ function LeadFormContent({
           />
 
           {/* Footer Actions */}
+          {submitError && (
+            <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700">
+              {submitError}
+            </div>
+          )}
           <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
             <button
               type="button"

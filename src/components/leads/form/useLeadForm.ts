@@ -11,12 +11,12 @@ import { useGetLeadSourcesQuery } from "../../../store/slices/leadSourcesApiSlic
 import { useGetUsersQuery } from "../../../store/slices/usersApiSlice";
 import { useAppDispatch, useAppSelector } from "../../../store/store";
 import { showNotification } from "../../../store/slices/uiSlice";
-import { type CurrencyCode } from "../../../constants";
+import { type CurrencyCode } from "../../../common/constants";
 import {
   validateLeadForm,
   extractArray,
   type LeadFormErrors,
-} from "../../../utils";
+} from "../../../common/utils";
 
 export interface SelectItem {
   id: number;
@@ -50,6 +50,7 @@ export interface LeadFormState {
 
 export function useLeadForm(editingLead: Lead | null, onClose: () => void) {
   const dispatch = useAppDispatch();
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const { user } = useAppSelector((state) => state.auth);
   const canAssignAgent =
     user?.role === "OWNER" ||
@@ -101,6 +102,9 @@ export function useLeadForm(editingLead: Lead | null, onClose: () => void) {
     value: LeadFormState[K],
   ) => {
     setForm((prev) => ({ ...prev, [field]: value }));
+    if (submitError) {
+      setSubmitError(null);
+    }
     if (field in errors) {
       clearFieldError(field as keyof LeadFormErrors);
     }
@@ -172,10 +176,13 @@ export function useLeadForm(editingLead: Lead | null, onClose: () => void) {
     } catch (err: unknown) {
       const apiErr = err as ApiErrorShape;
       const msg = apiErr?.data?.message || "Failed to save lead details.";
+      const message = Array.isArray(msg) ? msg[0] : msg;
+
+      setSubmitError(message);
       dispatch(
         showNotification({
           type: "error",
-          message: Array.isArray(msg) ? msg[0] : msg,
+          message,
         }),
       );
     }
@@ -184,6 +191,7 @@ export function useLeadForm(editingLead: Lead | null, onClose: () => void) {
   return {
     form,
     errors,
+    submitError,
     currency,
     setCurrency,
     updateField,
