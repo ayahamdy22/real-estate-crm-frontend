@@ -1,75 +1,113 @@
-# React + TypeScript + Vite
+# EstateFlow — Real Estate CRM (Frontend)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A modern, role-based, multi-tenant **Real Estate Customer Relationship Management (CRM)** web application built with **React, TypeScript, Redux Toolkit (RTK Query), and Tailwind CSS**.
 
-Currently, two official plugins are available:
+EstateFlow empowers real estate agencies to manage leads, track property inventories, automate lead-to-property smart matching, schedule follow-ups, and monitor sales team performance.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+## Key Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Role-Based Access Control (RBAC):** Granular route and UI protection across four operational roles: `OWNER`, `ADMIN`, `SALES_MANAGER`, and `SALES_AGENT`.
+- **Smart Property Matching:** Automated compatibility scoring matching lead preferences (budget, area, property type, bedrooms) with available properties.
+- **Leads Pipeline Management:** Full lifecycle lead tracking, status transitions, activity history, and dedicated lead detail views (`/leads/:id`).
+- **Property Inventory & Reservations:** Comprehensive property catalog with multi-criteria filtering, full-page property details (`/properties/:id`), and reservation workflows.
+- **Follow-ups & Task Scheduling:** Overdue, today, and upcoming follow-up reminders linked directly to leads and agents.
+- **Analytics Dashboard:** Real-time KPIs, lead pipeline distribution, and sales agent performance leaderboards.
+- **Team & Workspace Settings:** Tabbed settings hub (`/settings`) for managing Areas, Lead Sources, Company Profile, Personal Profile/Password security, and Team member roles/statuses (`/team`).
 
-## Expanding the ESLint configuration
+---
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Tech Stack
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- **Framework:** React + TypeScript + Vite
+- **State Management & Data Fetching:** Redux Toolkit & RTK Query (automatic cache invalidation & optimistic user session synchronization)
+- **Routing:** React Router (`ProtectedRoute`, `PublicOnlyRoute`, lazy-loaded pages, `AppErrorBoundary`)
+- **Styling & Icons:** Tailwind CSS + Lucide React
+- **Validation:** Unified client-side Regex & input validation matching backend DTO constraints
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+---
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Project Structure
 
+```text
+src/
+├── common/             # Shared constants, validation utilities, reusable UI components
+├── components/
+│   ├── dashboard/      # KPI cards, charts, sales leaderboards
+│   ├── followUps/      # Follow-up modals & task lists
+│   ├── layout/         # MainLayout, Sidebar, Topbar, ScrollManager
+│   ├── leads/          # Lead forms, filters, smart matches tab
+│   ├── properties/     # Property cards, details sections, reservation logic
+│   ├── settings/       # AreasTab, LeadSourcesTab, CompanySettingsTab, ProfileSettingsTab
+│   └── team/           # TeamMemberFormModal & role management UI
+├── pages/              # Route-level pages (Auth, Dashboard, Leads, Properties, FollowUps, Team, Settings)
+├── routes/             # ProtectedRoute & PublicOnlyRoute guards
+└── store/
+    ├── slices/         # authSlice, uiSlice, and RTK Query API slices
+    └── store.ts        # Redux store configuration
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+---
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Getting Started
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### Prerequisites
 
-```
+- **Node.js** (v18+ recommended)
+- Running instance of the **EstateFlow NestJS Backend API**
+
+### Installation
+
+1. **Clone the repository:**
+
+   ```bash
+   git clone <your-frontend-repo-url>
+   cd real-estate-frontend
+   ```
+
+2. **Install dependencies:**
+
+   ```bash
+   npm install
+   ```
+
+3. **Configure Environment Variables:**
+   Create a `.env` file in the root directory:
+
+   ```env
+   VITE_API_BASE_URL=http://localhost:3000/api
+   ```
+
+4. **Start the development server:**
+
+   ```bash
+   npm run dev
+   ```
+
+5. **Build for production:**
+
+   ```bash
+   npm run build
+   ```
+
+---
+
+## Roles & Permissions Overview
+
+| Feature / Module | OWNER | ADMIN | SALES_MANAGER | SALES_AGENT |
+| :--- | :---: | :---: | :---: | :---: |
+| Dashboard & Personal Stats | Full | Full | Team | Personal |
+| Leads & Follow-ups | Full | Full | Full | Assigned |
+| Properties & Reservations | Full | Full | Full | View / Reserve |
+| Areas & Lead Sources | Manage | Manage | Manage | View |
+| Team & Role Management | Full | Manage (Non-Owner) | View Only | — |
+| Company Settings | Manage | Manage | — | — |
+
+---
+
+## Author
+
+**Aya** — Full-Stack Software Engineer  
+- GitHub: [https://github.com/ayahamdy22/real-estate-crm-frontend]
+- LinkedIn: [https://www.linkedin.com/in/aya-bandary/]
