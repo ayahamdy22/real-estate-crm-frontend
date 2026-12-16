@@ -4,8 +4,6 @@ import {
   Users,
   Building2,
   CalendarClock,
-  MapPin,
-  Share2,
   UserCog,
   Settings,
   LogOut,
@@ -26,20 +24,13 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Leads", path: "/leads", icon: Users },
   { label: "Properties", path: "/properties", icon: Building2 },
   { label: "Follow-ups", path: "/follow-ups", icon: CalendarClock },
-  { label: "Areas", path: "/areas", icon: MapPin },
-  { label: "Lead Sources", path: "/lead-sources", icon: Share2 },
   {
     label: "Team",
     path: "/team",
     icon: UserCog,
     allowedRoles: ["OWNER", "ADMIN", "SALES_MANAGER"],
   },
-  {
-    label: "Company",
-    path: "/company",
-    icon: Settings,
-    allowedRoles: ["OWNER", "ADMIN"],
-  },
+  { label: "Settings", path: "/settings", icon: Settings },
 ];
 
 interface SidebarProps {
@@ -119,7 +110,7 @@ export default function Sidebar({
   return (
     <>
       {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white lg:flex">
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white lg:sticky lg:top-0 lg:flex lg:h-screen">
         <div className="flex h-16 items-center gap-2.5 border-b border-slate-200 px-6">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
             <Building className="h-5 w-5" />

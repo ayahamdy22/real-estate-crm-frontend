@@ -1,4 +1,4 @@
-import { apiSlice } from './apiSlice';
+import { apiSlice } from "./apiSlice";
 
 export interface CompanyProfile {
   id: number;
@@ -7,7 +7,8 @@ export interface CompanyProfile {
   phone?: string | null;
   website?: string | null;
   isActive: boolean;
-  createdAt: string;
+  createdAt?: string;
+  updatedAt?: string;
   _count?: {
     users: number;
     leads: number;
@@ -22,37 +23,26 @@ export interface UpdateCompanyRequest {
   website?: string;
 }
 
-export interface UpdatedCompanyResponse {
-  id: number;
-  name: string;
-  email: string;
-  phone?: string | null;
-  website?: string | null;
-  updatedAt: string;
-}
-
 export const companyApiSlice = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     getCompanyProfile: builder.query<CompanyProfile, void>({
-      query: () => '/company/profile',
-      providesTags: ['Company'],
+      query: () => "/company/profile",
+      providesTags: ["Company"],
     }),
 
     updateCompanyProfile: builder.mutation<
-      UpdatedCompanyResponse,
+      CompanyProfile,
       UpdateCompanyRequest
     >({
       query: (body) => ({
-        url: '/company/profile',
-        method: 'PATCH',
+        url: "/company/profile",
+        method: "PATCH",
         body,
       }),
-      invalidatesTags: ['Company'],
+      invalidatesTags: ["Company"],
     }),
   }),
 });
 
-export const {
-  useGetCompanyProfileQuery,
-  useUpdateCompanyProfileMutation,
-} = companyApiSlice;
+export const { useGetCompanyProfileQuery, useUpdateCompanyProfileMutation } =
+  companyApiSlice;

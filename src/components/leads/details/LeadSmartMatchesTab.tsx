@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Sparkles,
   MapPin,
@@ -31,8 +32,6 @@ import {
 } from "../../../common/utils/followUpHelpers";
 import { useAppDispatch } from "../../../store/store";
 import { showNotification } from "../../../store/slices/uiSlice";
-import { type Property } from "../../../store/slices/propertiesApiSlice";
-import PropertyDetailsModal from "../../properties/details/PropertyDetailsModal";
 
 interface LeadSmartMatchesTabProps {
   leadId: number;
@@ -47,6 +46,7 @@ interface TargetPropertyInfo {
 export default function LeadSmartMatchesTab({
   leadId,
 }: LeadSmartMatchesTabProps) {
+  const navigate = useNavigate();
   const dispatch = useAppDispatch();
 
   const {
@@ -60,10 +60,6 @@ export default function LeadSmartMatchesTab({
     useCreateFollowUpMutation();
   const [recordInteraction, { isLoading: isReserving }] =
     useRecordPropertyInteractionMutation();
-
-  // Details popup state
-  const [selectedPropertyForDetails, setSelectedPropertyForDetails] =
-    useState<Property | null>(null);
 
   // Viewing modal state
   const [viewingTarget, setViewingTarget] = useState<TargetPropertyInfo | null>(
@@ -324,9 +320,7 @@ export default function LeadSmartMatchesTab({
                   <div className="flex flex-wrap items-center gap-2 pt-1">
                     <button
                       type="button"
-                      onClick={() =>
-                        setSelectedPropertyForDetails(prop as Property)
-                      }
+                      onClick={() => navigate(`/properties/${prop.id}`)}
                       className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
                     >
                       <Eye className="h-3.5 w-3.5" />
@@ -370,21 +364,6 @@ export default function LeadSmartMatchesTab({
             );
           })}
         </div>
-      )}
-
-      {/* Property Details Popup */}
-      {selectedPropertyForDetails && (
-        <PropertyDetailsModal
-          property={selectedPropertyForDetails}
-          canManage={false}
-          onClose={() => {
-            setSelectedPropertyForDetails(null);
-            void refetch();
-          }}
-          onEdit={() => {
-            setSelectedPropertyForDetails(null);
-          }}
-        />
       )}
 
       {/* Schedule Viewing Modal */}

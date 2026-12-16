@@ -1,20 +1,20 @@
-import { apiSlice } from './apiSlice';
-import { type UserRole } from './authSlice';
+import { apiSlice } from "./apiSlice";
+import { type UserRole } from "./authSlice";
 
-export type UserStatus = 'ACTIVE' | 'INACTIVE' | 'SUSPENDED';
+export type UserStatus = "ACTIVE" | "INACTIVE" | "SUSPENDED";
 
-export interface CompanyUser {
+export interface TeamMember {
   id: number;
   companyId: number;
   name: string;
   email: string;
-  phone?: string;
+  phone?: string | null;
   role: UserRole;
   status: UserStatus;
   lastLoginAt?: string | null;
-  createdAt: string;
+  createdAt?: string;
   _count?: {
-    ownedLeads: number;
+    ownedLeads?: number;
     followUps?: number;
   };
 }
@@ -25,7 +25,18 @@ export interface PaginatedUsersResponse {
   total: number;
   page: number;
   totalPages: number;
-  data: CompanyUser[];
+  data: TeamMember[];
+}
+
+export interface UsersFilterParams {
+  name?: string;
+  email?: string;
+  phone?: string;
+  role?: UserRole;
+  status?: UserStatus;
+  sort?: string;
+  page?: number;
+  limit?: number;
 }
 
 export interface CreateUserRequest {
@@ -39,80 +50,95 @@ export interface CreateUserRequest {
 export interface UpdateUserRequest {
   id: number;
   name?: string;
-  email?: string;
   phone?: string;
   role?: UserRole;
   status?: UserStatus;
 }
 
-export interface UserFilterParams {
+export interface UpdateMyProfileRequest {
   name?: string;
-  email?: string;
   phone?: string;
-  role?: UserRole;
-  status?: UserStatus;
-  sort?: string;
-  page?: number;
-  limit?: number;
 }
 
-export interface DeleteUserResponse {
-  status: string;
-  message: string;
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
 }
 
 export const usersApiSlice = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
-    getUsers: builder.query<PaginatedUsersResponse, UserFilterParams | void>({
+    getUsers: builder.query<PaginatedUsersResponse, UsersFilterParams | void>({
       query: (params) => ({
-        url: '/users',
-        method: 'GET',
+        url: "/users",
+        method: "GET",
         params: params || undefined,
       }),
       providesTags: (result) =>
         result?.data
           ? [
-              ...result.data.map(({ id }) => ({ type: 'User' as const, id })),
-              { type: 'User', id: 'LIST' },
+              ...result.data.map(({ id }) => ({ type: "User" as const, id })),
+              { type: "User", id: "LIST" },
             ]
-          : [{ type: 'User', id: 'LIST' }],
+          : [{ type: "User", id: "LIST" }],
     }),
 
-    getUserById: builder.query<CompanyUser, number>({
-      query: (id) => `/users/${id}`,
-      providesTags: (_result, _error, id) => [{ type: 'User', id }],
+    getMyProfile: builder.query<TeamMember, void>({
+      query: () => "/users/me",
+      providesTags: [{ type: "User", id: "ME" }],
     }),
 
-    createUser: builder.mutation<CompanyUser, CreateUserRequest>({
-      query: (newUser) => ({
-        url: '/users',
-        method: 'POST',
-        body: newUser,
+    updateMyProfile: builder.mutation<TeamMember, UpdateMyProfileRequest>({
+      query: (body) => ({
+        url: "/users/me",
+        method: "PATCH",
+        body,
       }),
-      invalidatesTags: [{ type: 'User', id: 'LIST' }, 'Dashboard'],
-    }),
-
-    updateUser: builder.mutation<CompanyUser, UpdateUserRequest>({
-      query: ({ id, ...patch }) => ({
-        url: `/users/${id}`,
-        method: 'PATCH',
-        body: patch,
-      }),
-      invalidatesTags: (_result, _error, { id }) => [
-        { type: 'User', id },
-        { type: 'User', id: 'LIST' },
+      invalidatesTags: [
+        { type: "User", id: "ME" },
+        { type: "User", id: "LIST" },
       ],
     }),
 
-    deleteUser: builder.mutation<DeleteUserResponse, number>({
+    changeMyPassword: builder.mutation<
+      { status: string; message: string },
+      ChangePasswordRequest
+    >({
+      query: (body) => ({
+        url: "/users/me/password",
+        method: "PATCH",
+        body,
+      }),
+    }),
+
+    createUser: builder.mutation<TeamMember, CreateUserRequest>({
+      query: (body) => ({
+        url: "/users",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: [{ type: "User", id: "LIST" }],
+    }),
+
+    updateUser: builder.mutation<TeamMember, UpdateUserRequest>({
+      query: ({ id, ...body }) => ({
+        url: `/users/${id}`,
+        method: "PATCH",
+        body,
+      }),
+      invalidatesTags: (_result, _error, { id }) => [
+        { type: "User", id },
+        { type: "User", id: "LIST" },
+      ],
+    }),
+
+    deleteUser: builder.mutation<{ status: string; message: string }, number>({
       query: (id) => ({
         url: `/users/${id}`,
-        method: 'DELETE',
+        method: "DELETE",
       }),
       invalidatesTags: (_result, _error, id) => [
-        { type: 'User', id },
-        { type: 'User', id: 'LIST' },
-        'Dashboard',
+        { type: "User", id },
+        { type: "User", id: "LIST" },
       ],
     }),
   }),
@@ -120,7 +146,9 @@ export const usersApiSlice = apiSlice.injectEndpoints({
 
 export const {
   useGetUsersQuery,
-  useGetUserByIdQuery,
+  useGetMyProfileQuery,
+  useUpdateMyProfileMutation,
+  useChangeMyPasswordMutation,
   useCreateUserMutation,
   useUpdateUserMutation,
   useDeleteUserMutation,

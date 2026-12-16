@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Plus, Building2 } from "lucide-react";
 import {
   useGetPropertiesQuery,
@@ -14,10 +15,10 @@ import { extractArray } from "../../common/utils";
 import PropertyCard from "../../components/properties/PropertyCard";
 import PropertyFiltersBar from "../../components/properties/PropertyFiltersBar";
 import { PropertyFormModal } from "../../components/properties/form";
-import PropertyDetailsModal from "../../components/properties/details/PropertyDetailsModal";
 import PaginationBar from "../../common/ui/PaginationBar";
 
 export default function PropertiesPage() {
+  const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { user } = useAppSelector((state) => state.auth);
   const canManage =
@@ -36,8 +37,6 @@ export default function PropertiesPage() {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProperty, setEditingProperty] = useState<Property | null>(null);
-
-  const [viewingProperty, setViewingProperty] = useState<Property | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -212,7 +211,7 @@ export default function PropertiesPage() {
               key={property.id}
               property={property}
               canManage={canManage}
-              onView={(prop) => setViewingProperty(prop)}
+              onView={(prop) => navigate(`/properties/${prop.id}`)}
               onEdit={(prop) => {
                 setEditingProperty(prop);
                 setIsModalOpen(true);
@@ -232,17 +231,6 @@ export default function PropertiesPage() {
         onPageChange={setPage}
       />
 
-      <PropertyDetailsModal
-        key={viewingProperty ? `view-${viewingProperty.id}` : "view-closed"}
-        property={viewingProperty}
-        canManage={canManage}
-        onClose={() => setViewingProperty(null)}
-        onEdit={(prop) => {
-          setEditingProperty(prop);
-          setIsModalOpen(true);
-        }}
-      />
-
       <PropertyFormModal
         key={
           isModalOpen
@@ -252,7 +240,7 @@ export default function PropertiesPage() {
         isOpen={isModalOpen}
         editingProperty={editingProperty}
         onClose={() => setIsModalOpen(false)}
-        onCreated={(newProp) => setViewingProperty(newProp)}
+        onCreated={(newProp) => navigate(`/properties/${newProp.id}`)}
       />
     </div>
   );

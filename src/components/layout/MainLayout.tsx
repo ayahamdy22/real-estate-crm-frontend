@@ -6,6 +6,7 @@ import { apiSlice } from "../../store/slices/apiSlice";
 import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
 import Footer from "./Footer";
+import ScrollManager from "./ScrollManager";
 
 export default function MainLayout() {
   const dispatch = useAppDispatch();
@@ -21,6 +22,8 @@ export default function MainLayout() {
 
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-900">
+      <ScrollManager />
+
       <Sidebar
         user={user}
         mobileMenuOpen={mobileMenuOpen}
@@ -28,11 +31,11 @@ export default function MainLayout() {
         onLogout={handleLogout}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
         <Topbar user={user} onOpenMobileMenu={() => setMobileMenuOpen(true)} />
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8">
-          <div className="mx-auto max-w-7xl">
+          <div className="mx-auto w-full max-w-7xl">
             <Outlet />
           </div>
         </main>
