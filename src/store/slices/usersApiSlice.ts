@@ -1,5 +1,5 @@
 import { apiSlice } from "./apiSlice";
-import { type UserRole } from "./authSlice";
+import { updateUserProfile, type UserRole } from "./authSlice";
 
 export type UserStatus = "ACTIVE" | "INACTIVE" | "SUSPENDED";
 
@@ -84,6 +84,16 @@ export const usersApiSlice = apiSlice.injectEndpoints({
 
     getMyProfile: builder.query<TeamMember, void>({
       query: () => "/users/me",
+      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          if (data?.name) {
+            dispatch(updateUserProfile({ name: data.name, role: data.role }));
+          }
+        } catch {
+          // Handled by UI
+        }
+      },
       providesTags: [{ type: "User", id: "ME" }],
     }),
 
@@ -93,6 +103,16 @@ export const usersApiSlice = apiSlice.injectEndpoints({
         method: "PATCH",
         body,
       }),
+      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          if (data?.name) {
+            dispatch(updateUserProfile({ name: data.name }));
+          }
+        } catch {
+          // Handled in ProfileSettingsTab
+        }
+      },
       invalidatesTags: [
         { type: "User", id: "ME" },
         { type: "User", id: "LIST" },
@@ -125,9 +145,29 @@ export const usersApiSlice = apiSlice.injectEndpoints({
         method: "PATCH",
         body,
       }),
+      async onQueryStarted({ id }, { dispatch, getState, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          const currentUserId = (
+            getState() as { auth?: { user?: { id?: number } } }
+          )?.auth?.user?.id;
+
+          if (currentUserId === id && data) {
+            dispatch(
+              updateUserProfile({
+                name: data.name,
+                role: data.role,
+              }),
+            );
+          }
+        } catch {
+          // Handled by UI
+        }
+      },
       invalidatesTags: (_result, _error, { id }) => [
         { type: "User", id },
         { type: "User", id: "LIST" },
+        { type: "User", id: "ME" },
       ],
     }),
 

@@ -17,9 +17,7 @@ const PropertyDetailsPage = lazy(
 );
 const FollowUpsPage = lazy(() => import("./pages/followUps/FollowUpsPage"));
 const SettingsPage = lazy(() => import("./pages/settings/SettingsPage"));
-// const LeadSourcesPage = lazy(() => import("./pages/settings/LeadSourcesPage"));
-// const TeamPage = lazy(() => import("./pages/team/TeamPage"));
-// const CompanySettingsPage = lazy(() => import("./pages/settings/CompanySettingsPage"));
+const TeamPage = lazy(() => import("./pages/team/TeamPage"));
 
 // 2. Consistent Brand Loader
 const PageLoader = () => (
@@ -85,7 +83,20 @@ export default function App() {
               <Route path="/properties/:id" element={<PropertyDetailsPage />} />
               <Route path="/follow-ups" element={<FollowUpsPage />} />
               <Route path="/settings" element={<SettingsPage />} />
-              {/* <Route path="/lead-sources" element={<LeadSourcesPage />} /> */}
+
+              {/* Legacy Settings Paths Redirects */}
+              <Route
+                path="/areas"
+                element={<Navigate to="/settings?tab=areas" replace />}
+              />
+              <Route
+                path="/lead-sources"
+                element={<Navigate to="/settings?tab=lead-sources" replace />}
+              />
+              <Route
+                path="/company"
+                element={<Navigate to="/settings?tab=company" replace />}
+              />
 
               {/* Management & Admin Only Routes */}
               <Route
@@ -95,14 +106,7 @@ export default function App() {
                   />
                 }
               >
-                {/* <Route path="/team" element={<TeamPage />} /> */}
-              </Route>
-
-              {/* Owner & Admin Only Routes */}
-              <Route
-                element={<ProtectedRoute allowedRoles={["OWNER", "ADMIN"]} />}
-              >
-                {/* <Route path="/company" element={<CompanySettingsPage />} /> */}
+                <Route path="/team" element={<TeamPage />} />
               </Route>
             </Route>
           </Route>

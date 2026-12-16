@@ -17,6 +17,7 @@ import {
 } from "../../store/slices/usersApiSlice";
 import { useAppDispatch } from "../../store/store";
 import { showNotification } from "../../store/slices/uiSlice";
+import { validatePassword } from "../../common/utils";
 
 export default function ProfileSettingsTab() {
   const dispatch = useAppDispatch();
@@ -79,6 +80,12 @@ export default function ProfileSettingsTab() {
   const handlePasswordSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setPasswordError("");
+
+    const pwdValidationError = validatePassword(passwordForm.newPassword, true);
+    if (pwdValidationError) {
+      setPasswordError(pwdValidationError);
+      return;
+    }
 
     if (passwordForm.newPassword !== passwordForm.confirmPassword) {
       setPasswordError("New password and confirmation do not match.");
@@ -231,7 +238,8 @@ export default function ProfileSettingsTab() {
               Security & Password
             </h2>
             <p className="mt-0.5 text-xs text-slate-500">
-              Use at least 6 English characters including letters and a number.
+              Must be at least 6 English characters with uppercase, lowercase,
+              and a number.
             </p>
           </div>
           <button
@@ -333,7 +341,7 @@ export default function ProfileSettingsTab() {
           <button
             type="submit"
             disabled={isChangingPassword}
-            className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-slate-800 disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-700 disabled:opacity-60"
           >
             {isChangingPassword ? (
               <Loader2 className="h-4 w-4 animate-spin" />
