@@ -65,31 +65,31 @@ export default function KpiGrid({ kpis }: KpiGridProps) {
   ];
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-6">
       {cards.map((card) => {
         const Icon = card.icon;
         return (
           <Link
             key={card.label}
             to={card.link}
-            className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs transition hover:border-brand-500/40 hover:shadow-md"
+            className="group min-w-0 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xs transition hover:border-brand-500/40 hover:shadow-md sm:p-5"
           >
             <div className="flex items-center justify-between">
               <div
-                className={`flex h-10 w-10 items-center justify-center rounded-xl ${card.iconBg}`}
+                className={`flex h-9 w-9 items-center justify-center rounded-xl sm:h-10 sm:w-10 ${card.iconBg}`}
               >
-                <Icon className="h-5 w-5" />
+                <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
               </div>
             </div>
-            <div className="mt-4">
+            <div className="mt-3 sm:mt-4">
               <p
-                className={`text-2xl font-bold tracking-tight ${
+                className={`text-xl font-bold tracking-tight sm:text-2xl ${
                   card.valueColor || "text-slate-900"
                 }`}
               >
                 {card.value}
               </p>
-              <p className="mt-1 text-xs font-medium text-slate-500 group-hover:text-slate-700">
+              <p className="mt-0.5 truncate text-[11px] font-medium text-slate-500 group-hover:text-slate-700 sm:mt-1 sm:text-xs">
                 {card.label}
               </p>
             </div>
