@@ -10,20 +10,22 @@ export default function LeadsPipelineCard({
   totalLeads,
 }: LeadsPipelineCardProps) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
-      <div className="mb-5 flex items-center justify-between">
-        <div>
-          <h2 className="text-base font-bold text-slate-900">Leads Pipeline</h2>
+    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs sm:p-6">
+      <div className="mb-4 flex items-center justify-between gap-2 sm:mb-5">
+        <div className="min-w-0">
+          <h2 className="truncate text-sm font-bold text-slate-900 sm:text-base">
+            Leads Pipeline
+          </h2>
           <p className="text-xs text-slate-500">
             Distribution across sales funnel stages
           </p>
         </div>
-        <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+        <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 sm:px-3">
           {totalLeads} Total
         </span>
       </div>
 
-      <div className="space-y-4">
+      <div className="space-y-3 sm:space-y-4">
         {LEAD_STAGES_ORDER.map((stageKey) => {
           const stage = LEAD_STATUS_CONFIG[stageKey];
           const count = pipeline[stageKey] || 0;
@@ -32,13 +34,13 @@ export default function LeadsPipelineCard({
 
           return (
             <div key={stageKey} className="space-y-1.5">
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex items-center justify-between gap-2 text-xs">
                 <span
-                  className={`rounded-md border px-2 py-0.5 font-semibold ${stage.badge}`}
+                  className={`truncate rounded-md border px-2 py-0.5 font-semibold ${stage.badge}`}
                 >
                   {stage.label}
                 </span>
-                <span className="font-medium text-slate-600">
+                <span className="shrink-0 font-medium text-slate-600">
                   {count}{" "}
                   <span className="text-slate-400">({percentage}%)</span>
                 </span>
