@@ -21,10 +21,10 @@ export default function KpiGrid({ kpis }: KpiGridProps) {
       label: "Total Leads",
       value: kpis.totalLeads,
       icon: Users,
-      cardStyle: "border-brand-200/80 bg-brand-50/70 hover:border-brand-400/70",
-      iconBg: "bg-white/90 text-brand-600 ring-1 ring-brand-200/70",
-      valueColor: "text-brand-950",
-      labelColor: "text-brand-700/80 group-hover:text-brand-900",
+      cardStyle: "border-indigo-200 bg-indigo-50/70 hover:border-indigo-400",
+      iconBg: "bg-white/90 text-indigo-600 ring-1 ring-indigo-200",
+      valueColor: "text-indigo-950",
+      labelColor: "text-indigo-700/85 group-hover:text-indigo-950",
       link: "/leads",
     },
     {
@@ -70,7 +70,7 @@ export default function KpiGrid({ kpis }: KpiGridProps) {
       link: "/follow-ups",
     },
     {
-      label: "Overdue Follow-ups",
+      label: "Overdue Tasks",
       value: kpis.overdueFollowUps,
       icon: AlertCircle,
       cardStyle: hasOverdue
