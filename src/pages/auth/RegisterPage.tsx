@@ -163,7 +163,7 @@ export default function RegisterPage() {
                       onChange={(e) =>
                         handleChange("companyName", e.target.value)
                       }
-                      placeholder="Nile Horizon Realty"
+                      placeholder="Real Estate Company"
                       className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-3 pl-10 text-sm text-slate-900 placeholder-slate-400 transition focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none"
                     />
                   </div>
@@ -183,7 +183,7 @@ export default function RegisterPage() {
                       onChange={(e) =>
                         handleChange("companyEmail", e.target.value)
                       }
-                      placeholder="info@nilehorizon.com"
+                      placeholder="info@realestate.com"
                       className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-3 pl-10 text-sm text-slate-900 placeholder-slate-400 transition focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none"
                     />
                   </div>
@@ -209,7 +209,7 @@ export default function RegisterPage() {
                       required
                       value={formData.userName}
                       onChange={(e) => handleChange("userName", e.target.value)}
-                      placeholder="Sara Ahmed"
+                      placeholder="Aya Hamdy"
                       className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-3 pl-10 text-sm text-slate-900 placeholder-slate-400 transition focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none"
                     />
                   </div>
@@ -229,7 +229,7 @@ export default function RegisterPage() {
                       onChange={(e) =>
                         handleChange("userEmail", e.target.value)
                       }
-                      placeholder="sara@nilehorizon.com"
+                      placeholder="aya@realestate.com"
                       className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-3 pl-10 text-sm text-slate-900 placeholder-slate-400 transition focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none"
                     />
                   </div>

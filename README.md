@@ -62,7 +62,7 @@ src/
 1. **Clone the repository:**
 
    ```bash
-   git clone <your-frontend-repo-url>
+   git clone <https://github.com/ayahamdy22/real-estate-crm-frontend>
    cd real-estate-frontend
    ```
 
@@ -109,5 +109,5 @@ src/
 ## Author
 
 **Aya** — Full-Stack Software Engineer  
-- GitHub: [https://github.com/ayahamdy22/real-estate-crm-frontend]
+- GitHub: [https://github.com/ayahamdy22]
 - LinkedIn: [https://www.linkedin.com/in/aya-bandary/]
