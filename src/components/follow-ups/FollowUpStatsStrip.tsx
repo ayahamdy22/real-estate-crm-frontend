@@ -16,24 +16,29 @@ interface FollowUpStatsStripProps {
   onSelectStatus: (status: "ALL" | FollowUpStatus) => void;
 }
 
+interface StatCard {
+  key: string;
+  label: string;
+  shortLabel: string;
+  value: number;
+  /** undefined => informational card (not a status filter) */
+  filterStatus?: FollowUpStatus;
+  icon: typeof Clock;
+  idle: string;
+  dot: string;
+  active: string;
+  iconWrap: string;
+  valueColor: string;
+  ring: string;
+}
+
 export default function FollowUpStatsStrip({
   stats,
   isLoading,
   selectedStatus,
   onSelectStatus,
 }: FollowUpStatsStripProps) {
-  const cards: Array<{
-    key: string;
-    label: string;
-    shortLabel: string;
-    value: number;
-    filterStatus: FollowUpStatus;
-    icon: typeof Clock;
-    idleClass: string;
-    activeClass: string;
-    iconWrap: string;
-    valueColor: string;
-  }> = [
+  const cards: StatCard[] = [
     {
       key: "overdue",
       label: "Overdue",
@@ -41,34 +46,40 @@ export default function FollowUpStatsStrip({
       value: stats?.overdue ?? 0,
       filterStatus: "OVERDUE",
       icon: AlertTriangle,
-      idleClass: "border-rose-200/80 bg-rose-50/55 hover:bg-rose-50/90",
-      activeClass: "border-rose-400 bg-rose-100/80",
+      idle: "border-slate-200 bg-white hover:border-rose-300",
+      dot: "bg-rose-500",
+      active: "border-rose-400 bg-rose-100/80 ring-2 ring-rose-200",
       iconWrap: "bg-rose-100/80 text-rose-600",
-      valueColor: "text-rose-900",
+      valueColor: "text-rose-700",
+      ring: "focus-visible:ring-rose-300",
     },
     {
       key: "dueToday",
-      label: "Due Today",
+      label: "Due today",
       shortLabel: "Today",
       value: stats?.dueToday ?? 0,
-      filterStatus: "PENDING",
       icon: CalendarClock,
-      idleClass: "border-amber-200/80 bg-amber-50/55 hover:bg-amber-50/90",
-      activeClass: "border-amber-400 bg-amber-100/80",
-      iconWrap: "bg-amber-100/80 text-amber-600",
-      valueColor: "text-amber-900",
+      idle: "border-slate-200 bg-white",
+      dot: "bg-sky-500",
+      active: "",
+      iconWrap: "bg-sky-100/80 text-sky-600",
+      valueColor: "text-sky-700",
+      ring: "",
     },
     {
+      // Amber to match the PENDING badge/icon used on the cards below
       key: "pending",
       label: "Pending",
       shortLabel: "Pending",
       value: stats?.pending ?? 0,
       filterStatus: "PENDING",
       icon: Clock,
-      idleClass: "border-indigo-200/80 bg-indigo-50/55 hover:bg-indigo-50/90",
-      activeClass: "border-indigo-400 bg-indigo-100/85",
-      iconWrap: "bg-indigo-100/80 text-indigo-600",
-      valueColor: "text-indigo-900",
+      idle: "border-slate-200 bg-white hover:border-amber-300",
+      dot: "bg-amber-500",
+      active: "border-amber-400 bg-amber-100/80 ring-2 ring-amber-200",
+      iconWrap: "bg-amber-100/80 text-amber-600",
+      valueColor: "text-amber-700",
+      ring: "focus-visible:ring-amber-300",
     },
     {
       key: "completed",
@@ -77,11 +88,12 @@ export default function FollowUpStatsStrip({
       value: stats?.completed ?? 0,
       filterStatus: "COMPLETED",
       icon: CheckCircle2,
-      idleClass:
-        "border-emerald-200/80 bg-emerald-50/55 hover:bg-emerald-50/90",
-      activeClass: "border-emerald-400 bg-emerald-100/80",
+      idle: "border-slate-200 bg-white hover:border-emerald-300",
+      dot: "bg-emerald-500",
+      active: "border-emerald-400 bg-emerald-100/80 ring-2 ring-emerald-200",
       iconWrap: "bg-emerald-100/80 text-emerald-600",
-      valueColor: "text-emerald-900",
+      valueColor: "text-emerald-700",
+      ring: "focus-visible:ring-emerald-300",
     },
   ];
 
@@ -89,41 +101,68 @@ export default function FollowUpStatsStrip({
     <div className="grid grid-cols-4 gap-2 sm:gap-3 lg:gap-4">
       {cards.map((card) => {
         const Icon = card.icon;
-        const isSelected = selectedStatus === card.filterStatus;
+        const isFilter = Boolean(card.filterStatus);
+        const isSelected = isFilter && selectedStatus === card.filterStatus;
+        const needsAttention = card.key === "overdue" && card.value > 0;
+        const idleClass = needsAttention
+          ? "border-rose-200 bg-rose-50/60 hover:bg-rose-50"
+          : card.idle;
+
+        const content = (
+          <>
+            {/* Icon hidden on mobile to keep four cards in one row */}
+            <div
+              className={`hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl sm:flex ${card.iconWrap}`}
+            >
+              <Icon className="h-5 w-5" aria-hidden="true" />
+            </div>
+
+            <div className="min-w-0 text-center sm:text-left">
+              <p className="flex items-center justify-center gap-1.5 text-[11px] font-medium text-slate-500 sm:justify-start sm:text-xs">
+                <span
+                  aria-hidden="true"
+                  className={`h-1.5 w-1.5 shrink-0 rounded-full ${card.dot}`}
+                />
+                <span className="truncate sm:hidden">{card.shortLabel}</span>
+                <span className="hidden truncate sm:inline">{card.label}</span>
+              </p>
+              {isLoading ? (
+                <div className="mx-auto mt-1 h-5 w-8 animate-pulse rounded bg-slate-100 sm:mx-0 sm:h-6 sm:w-10" />
+              ) : (
+                <p
+                  className={`text-lg leading-tight font-bold tabular-nums sm:text-2xl ${card.valueColor}`}
+                >
+                  {card.value}
+                </p>
+              )}
+            </div>
+          </>
+        );
+
+        const base =
+          "flex flex-col items-center justify-center rounded-xl border px-1.5 py-2.5 shadow-2xs transition sm:flex-row sm:justify-start sm:gap-3 sm:rounded-2xl sm:p-4";
+
+        if (!isFilter) {
+          return (
+            <div key={card.key} className={`${base} ${idleClass}`}>
+              {content}
+            </div>
+          );
+        }
 
         return (
           <button
             key={card.key}
             type="button"
+            aria-pressed={isSelected}
             onClick={() =>
-              onSelectStatus(isSelected ? "ALL" : card.filterStatus)
+              onSelectStatus(isSelected ? "ALL" : card.filterStatus!)
             }
-            className={`flex flex-col items-center justify-center rounded-2xl border px-2 py-2.5 text-center shadow-2xs ring-0 transition focus:outline-none focus:ring-0 lg:flex-row lg:items-center lg:justify-between lg:px-4 lg:py-3.5 lg:text-left ${
-              isSelected ? card.activeClass : card.idleClass
+            className={`${base} focus:outline-none focus-visible:ring-2 ${card.ring} ${
+              isSelected ? card.active : idleClass
             }`}
           >
-            <div className="flex flex-col items-center lg:items-start">
-              <span className="line-clamp-1 text-[11px] font-semibold text-slate-600">
-                <span className="lg:hidden">{card.shortLabel}</span>
-                <span className="hidden lg:inline">{card.label}</span>
-              </span>
-
-              {isLoading ? (
-                <div className="mt-1 h-5 w-8 animate-pulse rounded bg-white/80 lg:w-9" />
-              ) : (
-                <span
-                  className={`mt-0.5 text-base font-extrabold tabular-nums lg:text-lg ${card.valueColor}`}
-                >
-                  {card.value}
-                </span>
-              )}
-            </div>
-
-            <div
-              className={`hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl lg:flex ${card.iconWrap}`}
-            >
-              <Icon className="h-4 w-4" />
-            </div>
+            {content}
           </button>
         );
       })}

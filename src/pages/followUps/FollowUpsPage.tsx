@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Plus, Search, CalendarCheck2, RotateCcw } from "lucide-react";
+import { Plus, Search, CalendarCheck2, RotateCcw, X } from "lucide-react";
 import {
   useGetFollowUpsQuery,
   useGetFollowUpStatsQuery,
@@ -43,7 +43,7 @@ export default function FollowUpsPage() {
     const timer = setTimeout(() => {
       setDebouncedNotes(searchInput.trim());
       setPage(1);
-    }, 150);
+    }, 300);
     return () => clearTimeout(timer);
   }, [searchInput]);
 
@@ -66,6 +66,7 @@ export default function FollowUpsPage() {
   const followUps = followUpsRes?.data || [];
   const totalPages = followUpsRes?.totalPages || 1;
   const totalCount = followUpsRes?.total || 0;
+  const hasFilters = selectedStatus !== "ALL" || Boolean(debouncedNotes);
 
   const handleStatusChange = async (id: number, status: FollowUpStatus) => {
     setUpdatingId(id);
@@ -96,129 +97,164 @@ export default function FollowUpsPage() {
     setPage(1);
   };
 
-  const hasFilters = Boolean(selectedStatus !== "ALL" || debouncedNotes);
+  const selectStatus = (status: "ALL" | FollowUpStatus) => {
+    setSelectedStatus(status);
+    setPage(1);
+  };
 
   return (
-    <div className="space-y-4 sm:space-y-5">
-      {/* Header */}
-      <div>
-        <div className="flex items-center gap-2">
+    <div className="mx-auto w-full max-w-6xl space-y-5 sm:space-y-6">
+      {/* Header: title */}
+      <header className="min-w-0">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-            Follow-ups & Reminders
+            Follow-ups &amp; Reminders
           </h1>
-          <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-brand-700">
-            {totalCount} Tasks
+          <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-700 tabular-nums">
+            {totalCount} {totalCount === 1 ? "task" : "tasks"}
           </span>
         </div>
-        <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
-          Prioritized reminders for calls, site visits, and overdue client
-          check-ins.
+        <p className="mt-1 max-w-xl text-sm text-slate-500">
+          Calls, site visits, and client check-ins, with overdue items first.
         </p>
-      </div>
+      </header>
 
-      {/* 1. Search + Schedule (Top toolbar, always side-by-side) */}
-      <div className="flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white p-2 shadow-2xs sm:gap-2.5 sm:p-2.5">
+      {/* Search + Schedule (always side by side) */}
+      <div className="flex items-center gap-2 sm:gap-3">
         <div className="relative min-w-0 flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400 sm:left-3.5 sm:h-4 sm:w-4" />
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+            aria-hidden="true"
+          />
           <input
-            type="text"
+            type="search"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Search follow-up notes..."
-            className="h-9 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 pr-2.5 pl-8 text-xs text-slate-900 placeholder-slate-400 transition focus:border-brand-600 focus:bg-white focus:outline-none sm:h-10 sm:pl-10 sm:text-sm"
+            placeholder="Search follow-up notes"
+            aria-label="Search follow-up notes"
+            className="h-11 w-full rounded-xl border border-slate-200 bg-white pr-10 pl-10 text-sm text-slate-900 shadow-2xs placeholder-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-100 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
           />
+          {searchInput && (
+            <button
+              type="button"
+              onClick={() => setSearchInput("")}
+              aria-label="Clear search"
+              className="absolute top-1/2 right-2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setIsCreateOpen(true)}
+          aria-label="Schedule follow-up"
+          className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-600 px-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 sm:px-4"
+        >
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          <span className="sm:hidden">Schedule</span>
+          <span className="hidden sm:inline">Schedule follow-up</span>
+        </button>
+      </div>
+
+      {/* KPI Summary: 4 cards in one row on every screen size */}
+      <FollowUpStatsStrip
+        stats={statsRes}
+        isLoading={isStatsLoading}
+        selectedStatus={selectedStatus}
+        onSelectStatus={selectStatus}
+      />
+
+      {/* Status tabs + reset */}
+      <div className="flex items-center gap-2">
+        <div
+          role="tablist"
+          aria-label="Filter by status"
+          className="-mx-1 flex min-w-0 flex-1 gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {STATUS_TABS.map((tab) => {
+            const isActive = selectedStatus === tab;
+            const label =
+              tab === "ALL" ? "All" : FOLLOW_UP_STATUS_CONFIG[tab].label;
+            const activeClass =
+              tab === "ALL"
+                ? "border-brand-600 bg-brand-50 text-brand-700"
+                : FOLLOW_UP_STATUS_CONFIG[tab].activeTab;
+
+            return (
+              <button
+                key={tab}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => selectStatus(tab)}
+                className={`shrink-0 rounded-full border px-4 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 ${
+                  isActive
+                    ? activeClass
+                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
         </div>
 
         {hasFilters && (
           <button
             type="button"
             onClick={handleReset}
-            title="Reset filters"
-            className="inline-flex h-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 px-2.5 text-slate-600 transition hover:bg-slate-50 sm:h-10 sm:px-3"
+            className="mb-1 inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Reset</span>
           </button>
         )}
-
-        <button
-          type="button"
-          onClick={() => setIsCreateOpen(true)}
-          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-brand-600 px-3 text-xs font-semibold text-white shadow-xs transition hover:bg-brand-700 sm:h-10 sm:px-4 sm:text-sm"
-        >
-          <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-          <span className="sm:hidden">Schedule</span>
-          <span className="hidden sm:inline">Schedule Follow-up</span>
-        </button>
       </div>
 
-      {/* 2. KPI Summary Strip */}
-      <FollowUpStatsStrip
-        stats={statsRes}
-        isLoading={isStatsLoading}
-        selectedStatus={selectedStatus}
-        onSelectStatus={(nextStatus) => {
-          setSelectedStatus(nextStatus);
-          setPage(1);
-        }}
-      />
-
-      {/* 3. Status Filter Tabs */}
-      <div className="flex flex-nowrap items-center gap-1 sm:gap-2">
-        {STATUS_TABS.map((tab) => {
-          const isActive = selectedStatus === tab;
-          const label =
-            tab === "ALL" ? "All" : FOLLOW_UP_STATUS_CONFIG[tab].label;
-          const activeClass =
-            tab === "ALL"
-              ? "border-brand-600 bg-brand-50 text-brand-700"
-              : FOLLOW_UP_STATUS_CONFIG[tab].activeTab;
-
-          return (
-            <button
-              key={tab}
-              type="button"
-              onClick={() => {
-                setSelectedStatus(tab);
-                setPage(1);
-              }}
-              className={`min-w-0 flex-1 rounded-xl border px-1.5 py-1.5 text-[10px] font-semibold whitespace-nowrap transition sm:flex-initial sm:px-3.5 sm:text-xs ${
-                isActive
-                  ? `${activeClass} shadow-2xs`
-                  : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-              }`}
-            >
-              {label}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Follow-ups List */}
+      {/* List */}
       {isLoading ? (
-        <div className="space-y-3">
+        <div className="space-y-3" aria-busy="true">
           {[1, 2, 3, 4].map((n) => (
             <div
               key={n}
-              className="h-28 animate-pulse rounded-2xl border border-slate-200 bg-white"
+              className="h-32 animate-pulse rounded-2xl border border-slate-200 bg-white sm:h-28"
             />
           ))}
         </div>
       ) : followUps.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white py-16 text-center">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-14 text-center sm:py-16">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
-            <CalendarCheck2 className="h-6 w-6" />
+            <CalendarCheck2 className="h-6 w-6" aria-hidden="true" />
           </div>
-          <h3 className="mt-4 text-base font-bold text-slate-900">
-            No follow-ups found
+          <h3 className="mt-4 text-base font-semibold text-slate-900">
+            {hasFilters ? "No matching follow-ups" : "No follow-ups yet"}
           </h3>
-          <p className="mt-1 max-w-sm text-xs text-slate-500">
-            You&apos;re all caught up! Schedule a new follow-up reminder to keep
-            deals moving forward.
+          <p className="mt-1 max-w-sm text-sm text-slate-500">
+            {hasFilters
+              ? "Try a different status or search term."
+              : "Schedule a reminder to keep your deals moving."}
           </p>
+          <button
+            type="button"
+            onClick={hasFilters ? handleReset : () => setIsCreateOpen(true)}
+            className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+          >
+            {hasFilters ? (
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Plus className="h-4 w-4" aria-hidden="true" />
+            )}
+            <span>{hasFilters ? "Reset filters" : "Schedule follow-up"}</span>
+          </button>
         </div>
       ) : (
         <div
-          className={`space-y-3 ${isFetching ? "opacity-70 transition-opacity" : ""}`}
+          aria-live="polite"
+          className={`space-y-3 transition-opacity ${
+            isFetching ? "opacity-60" : ""
+          }`}
         >
           {followUps.map((item) => (
             <FollowUpCard
@@ -232,7 +268,6 @@ export default function FollowUpsPage() {
         </div>
       )}
 
-      {/* Pagination */}
       <PaginationBar
         page={page}
         totalPages={totalPages}
@@ -241,14 +276,12 @@ export default function FollowUpsPage() {
         onPageChange={setPage}
       />
 
-      {/* Create Schedule Modal */}
       <FollowUpFormModal
         key={isCreateOpen ? "create-open" : "create-closed"}
         isOpen={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}
       />
 
-      {/* Reschedule Modal */}
       <FollowUpRescheduleModal
         key={
           reschedulingItem
