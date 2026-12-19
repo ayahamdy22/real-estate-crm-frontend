@@ -96,36 +96,62 @@ export default function FollowUpsPage() {
     setPage(1);
   };
 
+  const hasFilters = Boolean(selectedStatus !== "ALL" || debouncedNotes);
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-5">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-              Follow-ups & Reminders
-            </h1>
-            <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-bold text-brand-700">
-              {totalCount} Tasks
-            </span>
-          </div>
-          <p className="mt-1 text-sm text-slate-500">
-            Prioritized reminders for calls, site visits, and overdue client
-            check-ins.
-          </p>
+      <div>
+        <div className="flex items-center gap-2">
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+            Follow-ups & Reminders
+          </h1>
+          <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-brand-700">
+            {totalCount} Tasks
+          </span>
         </div>
+        <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
+          Prioritized reminders for calls, site visits, and overdue client
+          check-ins.
+        </p>
+      </div>
+
+      {/* 1. Search + Schedule (Top toolbar, always side-by-side) */}
+      <div className="flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white p-2 shadow-2xs sm:gap-2.5 sm:p-2.5">
+        <div className="relative min-w-0 flex-1">
+          <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400 sm:left-3.5 sm:h-4 sm:w-4" />
+          <input
+            type="text"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder="Search follow-up notes..."
+            className="h-9 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 pr-2.5 pl-8 text-xs text-slate-900 placeholder-slate-400 transition focus:border-brand-600 focus:bg-white focus:outline-none sm:h-10 sm:pl-10 sm:text-sm"
+          />
+        </div>
+
+        {hasFilters && (
+          <button
+            type="button"
+            onClick={handleReset}
+            title="Reset filters"
+            className="inline-flex h-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 px-2.5 text-slate-600 transition hover:bg-slate-50 sm:h-10 sm:px-3"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+          </button>
+        )}
 
         <button
           type="button"
           onClick={() => setIsCreateOpen(true)}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700"
+          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-brand-600 px-3 text-xs font-semibold text-white shadow-xs transition hover:bg-brand-700 sm:h-10 sm:px-4 sm:text-sm"
         >
-          <Plus className="h-4 w-4" />
-          <span>Schedule Follow-up</span>
+          <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+          <span className="sm:hidden">Schedule</span>
+          <span className="hidden sm:inline">Schedule Follow-up</span>
         </button>
       </div>
 
-      {/* KPI Summary Strip */}
+      {/* 2. KPI Summary Strip */}
       <FollowUpStatsStrip
         stats={statsRes}
         isLoading={isStatsLoading}
@@ -136,8 +162,8 @@ export default function FollowUpsPage() {
         }}
       />
 
-      {/* Status Filter Tabs */}
-      <div className="flex gap-2 overflow-x-auto pb-1">
+      {/* 3. Status Filter Tabs */}
+      <div className="flex flex-wrap gap-2">
         {STATUS_TABS.map((tab) => {
           const isActive = selectedStatus === tab;
           const label =
@@ -155,7 +181,7 @@ export default function FollowUpsPage() {
                 setSelectedStatus(tab);
                 setPage(1);
               }}
-              className={`shrink-0 rounded-xl border px-4 py-2 text-xs font-semibold transition ${
+              className={`shrink-0 rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition ${
                 isActive
                   ? `${activeClass} shadow-2xs`
                   : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
@@ -165,31 +191,6 @@ export default function FollowUpsPage() {
             </button>
           );
         })}
-      </div>
-
-      {/* Search Bar */}
-      <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
-        <div className="relative flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Search follow-up notes..."
-            className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pr-4 pl-10 text-sm text-slate-900 placeholder-slate-400 focus:border-brand-600 focus:bg-white focus:outline-none"
-          />
-        </div>
-
-        {(selectedStatus !== "ALL" || debouncedNotes) && (
-          <button
-            type="button"
-            onClick={handleReset}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            <span>Reset</span>
-          </button>
-        )}
       </div>
 
       {/* Follow-ups List */}
