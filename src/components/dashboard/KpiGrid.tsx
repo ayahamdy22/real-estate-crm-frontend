@@ -103,9 +103,9 @@ export default function KpiGrid({ kpis }: KpiGridProps) {
             className={`group flex min-w-0 items-center gap-3.5 rounded-2xl border bg-white p-4 shadow-2xs transition hover:-translate-y-0.5 hover:shadow-md ${card.cardStyle}`}
           >
             <div
-              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${card.iconBg}`}
+              className={`flex h-11 w-11  sm:w-4 sm:h-4 shrink-0 items-center justify-center rounded-xl ${card.iconBg}`}
             >
-              <Icon className="h-5 w-5" aria-hidden="true" />
+              <Icon className="h-5 w-5  sm:w-2 sm:h-2" aria-hidden="true" />
             </div>
 
             <div className="min-w-0 flex-1">
@@ -115,13 +115,13 @@ export default function KpiGrid({ kpis }: KpiGridProps) {
                   className={`h-1.5 w-1.5 shrink-0 rounded-full ${card.dot}`}
                 />
                 <p
-                  className={`text-xs font-medium leading-tight transition ${card.labelColor}`}
+                  className={`text-[11px] font-medium leading-tight sm:text-xs xl:text-[13px] ${card.labelColor}`}
                 >
                   {card.label}
                 </p>
               </div>
               <p
-                className={`mt-1 text-2xl font-bold leading-none tracking-tight tabular-nums ${card.valueColor}`}
+                className={`text-lg font-bold leading-none tracking-tight tabular-nums sm:text-xl lg:text-2xl ${card.valueColor}`}
               >
                 {card.value}
               </p>
