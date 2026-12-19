@@ -60,6 +60,7 @@ export interface UpdateFollowUpStatusRequest {
 
 export interface FollowUpFilterParams {
   status?: FollowUpStatus;
+  dueToday?: boolean;
   leadId?: number;
   notes?: string;
   sort?: string;
