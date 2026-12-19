@@ -128,35 +128,90 @@ export default function LeadsPage() {
     return overview.leadsPipeline[stage] ?? 0;
   };
 
+  const openCreateModal = () => {
+    setEditingLead(null);
+    setIsModalOpen(true);
+  };
+
+  const hasFilters = Boolean(
+    selectedStatus !== "ALL" || selectedSourceId || debouncedSearch,
+  );
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+      <div>
+        <div className="flex items-center gap-2">
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
             Leads Pipeline
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Track prospects, update deal stages, and match them with available
-            properties.
-          </p>
+          <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-700">
+            {totalCount}
+          </span>
         </div>
+        <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
+          Track prospects, update deal stages, and match them with available
+          properties.
+        </p>
+      </div>
+
+      {/* Row 1: Search + All Sources + Add */}
+      <div className="flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white p-2 shadow-2xs sm:gap-2.5 sm:p-3">
+        <div className="relative min-w-0 flex-1">
+          <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder="Search..."
+            className="h-9 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 pr-2.5 pl-8 text-xs text-slate-900 placeholder-slate-400 transition focus:border-brand-600 focus:bg-white focus:outline-none"
+          />
+        </div>
+
+        <div className="relative w-28 shrink-0 sm:w-40">
+          <Filter className="pointer-events-none absolute top-1/2 left-2.5 hidden h-3.5 w-3.5 -translate-y-1/2 text-slate-400 sm:block" />
+          <select
+            aria-label="Filter by source"
+            value={selectedSourceId}
+            onChange={(e) => {
+              setSelectedSourceId(e.target.value);
+              setPage(1);
+            }}
+            className="h-9 w-full rounded-xl border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 focus:border-brand-600 focus:outline-none sm:pr-3 sm:pl-8"
+          >
+            <option value="">All Sources</option>
+            {sources.map((src: any) => (
+              <option key={src.id} value={src.id}>
+                {src.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {hasFilters && (
+          <button
+            type="button"
+            onClick={handleResetFilters}
+            title="Reset all filters"
+            className="inline-flex h-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 px-2 text-slate-600 hover:bg-slate-50"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+          </button>
+        )}
 
         <button
           type="button"
-          onClick={() => {
-            setEditingLead(null);
-            setIsModalOpen(true);
-          }}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700"
+          onClick={openCreateModal}
+          className="inline-flex h-9 shrink-0 items-center gap-1 rounded-xl bg-brand-600 px-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-brand-700 sm:px-3.5"
         >
-          <Plus className="h-4 w-4" />
-          <span>Add New Lead</span>
+          <Plus className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">Add Lead</span>
+          <span className="sm:hidden">Add</span>
         </button>
       </div>
 
-      {/* Interactive Pipeline Stage Strip */}
-      <div className="flex gap-2 overflow-x-auto pb-1">
+      {/* Row 2: Stage Pills (Stacked on mobile, inline on lg+) */}
+      <div className="flex gap-1.5 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-wrap lg:overflow-visible">
         {ALL_STAGES.map((stage) => {
           const isActive = selectedStatus === stage;
           const count = getStageCount(stage);
@@ -175,18 +230,20 @@ export default function LeadsPage() {
                 setSelectedStatus(stage);
                 setPage(1);
               }}
-              className={`flex shrink-0 items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+              className={`flex shrink-0 flex-col items-center justify-center rounded-xl border px-2.5 py-1.5 text-center transition lg:h-9 lg:flex-row lg:gap-2 lg:px-3 lg:py-0 ${
                 isActive
                   ? `${activeClass} shadow-2xs`
                   : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
               }`}
             >
-              <span>{label}</span>
+              <span className="text-[11px] leading-tight font-semibold whitespace-nowrap lg:text-xs">
+                {label}
+              </span>
               {count !== null && (
                 <span
-                  className={`rounded-full px-2 py-0.5 text-[11px] ${
+                  className={`mt-0.5 rounded-full px-1.5 text-[10px] leading-tight font-bold tabular-nums lg:mt-0 lg:text-[11px] ${
                     isActive
-                      ? "bg-white/80 text-slate-900"
+                      ? "bg-white/85 text-slate-900"
                       : "bg-slate-100 text-slate-600"
                   }`}
                 >
@@ -198,63 +255,13 @@ export default function LeadsPage() {
         })}
       </div>
 
-      {/* Search & Filter Toolbar */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs sm:flex-row sm:items-center">
-        <div className="relative flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Search by client name or phone..."
-            className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pr-4 pl-10 text-sm text-slate-900 placeholder-slate-400 transition focus:border-brand-600 focus:bg-white focus:ring-2 focus:ring-brand-600/20 focus:outline-none"
-          />
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          <div className="relative min-w-[170px]">
-            <Filter className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-            <select
-              aria-label="Filter by source"
-              value={selectedSourceId}
-              onChange={(e) => {
-                setSelectedSourceId(e.target.value);
-                setPage(1);
-              }}
-              className="w-full rounded-xl border border-slate-200 bg-white py-2 pr-3 pl-9 text-xs font-semibold text-slate-700 focus:border-brand-600 focus:outline-none"
-            >
-              <option value="">All Sources</option>
-              {sources.map((src: any) => (
-                <option key={src.id} value={src.id}>
-                  {src.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {(selectedStatus !== "ALL" ||
-            selectedSourceId ||
-            debouncedSearch) && (
-            <button
-              type="button"
-              onClick={handleResetFilters}
-              title="Reset all filters"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              <span>Reset</span>
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Table Content */}
+      {/* Table / Cards Content */}
       {isLoading ? (
-        <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6">
+        <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
           {[1, 2, 3, 4, 5].map((n) => (
             <div
               key={n}
-              className="h-14 animate-pulse rounded-xl bg-slate-100"
+              className="h-16 animate-pulse rounded-xl bg-slate-100"
             />
           ))}
         </div>

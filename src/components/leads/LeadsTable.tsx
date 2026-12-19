@@ -47,140 +47,254 @@ export default function LeadsTable({
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs">
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
-              <th className="px-5 py-3.5">Client</th>
-              <th className="px-4 py-3.5">Stage</th>
-              <th className="px-4 py-3.5">Budget & Preferred Areas</th>
-              <th className="px-4 py-3.5">Source</th>
-              <th className="px-4 py-3.5">Owner</th>
-              <th className="px-5 py-3.5 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {leads.map((lead) => {
-              const statusStyle =
-                LEAD_STATUS_CONFIG[lead.status] || LEAD_STATUS_CONFIG.INQUIRY;
-              const areasText = lead.preferredAreas?.length
-                ? lead.preferredAreas.map((pa) => pa.area.name).join(", ")
-                : "Any Area";
+    <>
+      {/* Mobile Cards */}
+      <div className="space-y-3 md:hidden">
+        {leads.map((lead) => {
+          const statusStyle =
+            LEAD_STATUS_CONFIG[lead.status] || LEAD_STATUS_CONFIG.INQUIRY;
+          const areasText = lead.preferredAreas?.length
+            ? lead.preferredAreas.map((pa) => pa.area.name).join(", ")
+            : "Any Area";
 
-              return (
-                <tr
-                  key={lead.id}
-                  className="group transition hover:bg-slate-50/80"
+          return (
+            <div
+              key={lead.id}
+              className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs"
+            >
+              <div className="flex items-start justify-between gap-2.5">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-sm font-bold text-brand-700">
+                    {lead.name.charAt(0).toUpperCase()}
+                  </div>
+                  <div className="min-w-0">
+                    <Link
+                      to={`/leads/${lead.id}`}
+                      className="block truncate font-bold text-slate-900 hover:text-brand-600"
+                    >
+                      {lead.name}
+                    </Link>
+                    <div className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500">
+                      <Phone className="h-3 w-3 shrink-0 text-slate-400" />
+                      <span dir="ltr">{lead.phone}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <select
+                  aria-label={`Change status for ${lead.name}`}
+                  value={lead.status}
+                  onChange={(e) =>
+                    onQuickStatusChange(lead.id, e.target.value as LeadStatus)
+                  }
+                  className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-semibold focus:outline-none ${statusStyle.badge}`}
                 >
-                  {/* Client Name & Phone */}
-                  <td className="px-5 py-4">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-sm font-bold text-brand-700">
-                        {lead.name.charAt(0).toUpperCase()}
-                      </div>
-                      <div className="min-w-0">
-                        <Link
-                          to={`/leads/${lead.id}`}
-                          className="block truncate font-semibold text-slate-900 hover:text-brand-600"
-                        >
-                          {lead.name}
-                        </Link>
-                        <div className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500">
-                          <Phone className="h-3 w-3 text-slate-400" />
-                          <span dir="ltr">{lead.phone}</span>
+                  {LEAD_STAGES_ORDER.map((st) => (
+                    <option
+                      key={st}
+                      value={st}
+                      className="bg-white text-slate-900"
+                    >
+                      {LEAD_STATUS_CONFIG[st].label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-100 pt-3 text-xs">
+                <div>
+                  <p className="text-[11px] text-slate-400">Budget</p>
+                  <p className="font-semibold text-slate-800">
+                    {formatBudget(lead.budgetMin, lead.budgetMax)}
+                  </p>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[11px] text-slate-400">Areas</p>
+                  <p className="truncate font-medium text-slate-700">
+                    {areasText}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3">
+                <div className="flex min-w-0 items-center gap-2 text-xs text-slate-500">
+                  <span className="shrink-0 rounded-lg bg-slate-100 px-2 py-0.5 font-medium text-slate-700">
+                    {lead.source?.name || "Direct"}
+                  </span>
+                  <span className="truncate">
+                    {lead.owner?.name || "Unassigned"}
+                  </span>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-1">
+                  <Link
+                    to={`/leads/${lead.id}`}
+                    className="inline-flex items-center gap-1 rounded-lg bg-brand-50 px-2.5 py-1.5 text-xs font-semibold text-brand-700"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    <span>Profile</span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => onEdit(lead)}
+                    title="Edit Lead"
+                    className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </button>
+                  {canDelete && (
+                    <button
+                      type="button"
+                      onClick={() => onDelete(lead)}
+                      title="Delete Lead"
+                      className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Desktop Table */}
+      <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs md:block">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                <th className="px-3 py-3 whitespace-nowrap xl:px-4">Client</th>
+                <th className="px-3 py-3 whitespace-nowrap xl:px-4">Stage</th>
+                <th className="px-3 py-3 whitespace-nowrap xl:px-4">
+                  Budget &amp; Areas
+                </th>
+                <th className="px-3 py-3 whitespace-nowrap xl:px-4">Source</th>
+                <th className="hidden px-3 py-3 whitespace-nowrap xl:table-cell xl:px-4">
+                  Owner
+                </th>
+                <th className="px-3 py-3 text-right whitespace-nowrap xl:px-4">
+                  Actions
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {leads.map((lead) => {
+                const statusStyle =
+                  LEAD_STATUS_CONFIG[lead.status] || LEAD_STATUS_CONFIG.INQUIRY;
+                const areasText = lead.preferredAreas?.length
+                  ? lead.preferredAreas.map((pa) => pa.area.name).join(", ")
+                  : "Any Area";
+
+                return (
+                  <tr
+                    key={lead.id}
+                    className="group transition hover:bg-slate-50/80"
+                  >
+                    <td className="px-3 py-3.5 xl:px-4">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-xs font-bold text-brand-700">
+                          {lead.name.charAt(0).toUpperCase()}
+                        </div>
+                        <div className="min-w-0">
+                          <Link
+                            to={`/leads/${lead.id}`}
+                            className="block truncate font-semibold text-slate-900 hover:text-brand-600"
+                          >
+                            {lead.name}
+                          </Link>
+                          <div className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500">
+                            <Phone className="h-3 w-3 shrink-0 text-slate-400" />
+                            <span dir="ltr">{lead.phone}</span>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </td>
+                    </td>
 
-                  {/* Inline Quick Stage Switcher */}
-                  <td className="px-4 py-4">
-                    <select
-                      aria-label={`Change status for ${lead.name}`}
-                      value={lead.status}
-                      onChange={(e) =>
-                        onQuickStatusChange(
-                          lead.id,
-                          e.target.value as LeadStatus,
-                        )
-                      }
-                      className={`rounded-full border px-3 py-1 text-xs font-semibold transition focus:outline-none ${statusStyle.badge}`}
-                    >
-                      {LEAD_STAGES_ORDER.map((st) => (
-                        <option
-                          key={st}
-                          value={st}
-                          className="bg-white text-slate-900"
-                        >
-                          {LEAD_STATUS_CONFIG[st].label}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
+                    <td className="px-3 py-3.5 whitespace-nowrap xl:px-4">
+                      <select
+                        aria-label={`Change status for ${lead.name}`}
+                        value={lead.status}
+                        onChange={(e) =>
+                          onQuickStatusChange(
+                            lead.id,
+                            e.target.value as LeadStatus,
+                          )
+                        }
+                        className={`rounded-full border px-2.5 py-1 text-xs font-semibold transition focus:outline-none ${statusStyle.badge}`}
+                      >
+                        {LEAD_STAGES_ORDER.map((st) => (
+                          <option
+                            key={st}
+                            value={st}
+                            className="bg-white text-slate-900"
+                          >
+                            {LEAD_STATUS_CONFIG[st].label}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
 
-                  {/* Budget & Areas */}
-                  <td className="px-4 py-4">
-                    <p className="text-xs font-semibold text-slate-800">
-                      {formatBudget(lead.budgetMin, lead.budgetMax)}
-                    </p>
-                    <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-500">
-                      <MapPin className="h-3 w-3 shrink-0 text-slate-400" />
-                      <span className="truncate max-w-[180px]">
-                        {areasText}
+                    <td className="px-3 py-3.5 xl:px-4">
+                      <p className="text-xs font-semibold whitespace-nowrap text-slate-800">
+                        {formatBudget(lead.budgetMin, lead.budgetMax)}
+                      </p>
+                      <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-500">
+                        <MapPin className="h-3 w-3 shrink-0 text-slate-400" />
+                        <span className="max-w-[160px] truncate">
+                          {areasText}
+                        </span>
+                      </p>
+                    </td>
+
+                    <td className="px-3 py-3.5 whitespace-nowrap xl:px-4">
+                      <span className="inline-flex rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
+                        {lead.source?.name || "Direct"}
                       </span>
-                    </p>
-                  </td>
+                    </td>
 
-                  {/* Source */}
-                  <td className="px-4 py-4">
-                    <span className="inline-flex rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
-                      {lead.source?.name || "Direct"}
-                    </span>
-                  </td>
+                    <td className="hidden px-3 py-3.5 text-xs font-medium whitespace-nowrap text-slate-600 xl:table-cell xl:px-4">
+                      {lead.owner?.name || "Unassigned"}
+                    </td>
 
-                  {/* Owner */}
-                  <td className="px-4 py-4 text-xs font-medium text-slate-600">
-                    {lead.owner?.name || "Unassigned"}
-                  </td>
-
-                  {/* Actions */}
-                  <td className="px-5 py-4 text-right">
-                    <div className="inline-flex items-center justify-end gap-1">
-                      <Link
-                        to={`/leads/${lead.id}`}
-                        title="View Profile & Smart Matches"
-                        className="inline-flex items-center gap-1 rounded-lg bg-brand-50 px-2.5 py-1.5 text-xs font-semibold text-brand-700 transition hover:bg-brand-100"
-                      >
-                        <Sparkles className="h-3.5 w-3.5" />
-                        <span className="hidden sm:inline">Profile</span>
-                      </Link>
-                      <button
-                        type="button"
-                        onClick={() => onEdit(lead)}
-                        title="Edit Lead"
-                        className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </button>
-                      {canDelete && (
+                    <td className="px-3 py-3.5 text-right whitespace-nowrap xl:px-4">
+                      <div className="inline-flex items-center justify-end gap-1">
+                        <Link
+                          to={`/leads/${lead.id}`}
+                          title="View Profile & Smart Matches"
+                          className="inline-flex items-center gap-1 rounded-lg bg-brand-50 px-2 py-1.5 text-xs font-semibold text-brand-700 transition hover:bg-brand-100"
+                        >
+                          <Sparkles className="h-3.5 w-3.5" />
+                          <span className="hidden xl:inline">Profile</span>
+                        </Link>
                         <button
                           type="button"
-                          onClick={() => onDelete(lead)}
-                          title="Delete Lead"
-                          className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                          onClick={() => onEdit(lead)}
+                          title="Edit Lead"
+                          className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Pencil className="h-4 w-4" />
                         </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                        {canDelete && (
+                          <button
+                            type="button"
+                            onClick={() => onDelete(lead)}
+                            title="Delete Lead"
+                            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
