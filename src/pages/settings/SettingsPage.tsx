@@ -58,15 +58,19 @@ export default function SettingsPage() {
     "profile";
 
   const handleTabChange = (key: SettingsTabKey) => {
-    setSearchParams({ tab: key });
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set("tab", key);
+      return next;
+    });
   };
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full max-w-6xl space-y-6">
       {/* Page Header */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Settings & Configuration
+        <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+          Settings &amp; Configuration
         </h1>
         <p className="mt-1 text-sm text-slate-500">
           Configure company catalogs, workspace details, and your personal
@@ -75,7 +79,11 @@ export default function SettingsPage() {
       </div>
 
       {/* Horizontal Tabs Navigation */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3">
+      <div
+        role="tablist"
+        aria-label="Settings sections"
+        className="flex gap-2 overflow-x-auto border-b border-slate-200 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         {visibleTabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.key;
@@ -84,14 +92,16 @@ export default function SettingsPage() {
             <button
               key={tab.key}
               type="button"
+              role="tab"
+              aria-selected={isActive}
               onClick={() => handleTabChange(tab.key)}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition ${
+              className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 ${
                 isActive
                   ? "bg-brand-600 text-white shadow-sm"
-                  : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 hover:text-slate-900"
+                  : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900"
               }`}
             >
-              <Icon className="h-4 w-4" />
+              <Icon className="h-4 w-4" aria-hidden="true" />
               <span>{tab.label}</span>
             </button>
           );

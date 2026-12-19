@@ -39,7 +39,7 @@ export default function LeadsStageStrip({
             role="tab"
             aria-selected={isActive}
             onClick={() => onSelectStatus(stage)}
-            className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-full border px-3.5 text-xs font-semibold whitespace-nowrap transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 ${
+            className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-full border px-3 text-xs font-semibold whitespace-nowrap transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 ${
               isActive
                 ? "border-brand-600 bg-brand-50 text-brand-700 shadow-2xs"
                 : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
