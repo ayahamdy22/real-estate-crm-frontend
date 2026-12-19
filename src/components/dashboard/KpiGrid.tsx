@@ -21,98 +21,111 @@ export default function KpiGrid({ kpis }: KpiGridProps) {
       label: "Total Leads",
       value: kpis.totalLeads,
       icon: Users,
-      cardStyle: "border-indigo-200 bg-indigo-50/70 hover:border-indigo-400",
-      iconBg: "bg-white/90 text-indigo-600 ring-1 ring-indigo-200",
-      valueColor: "text-indigo-950",
-      labelColor: "text-indigo-700/85 group-hover:text-indigo-950",
+      dot: "bg-indigo-500",
+      cardStyle: "border-indigo-200/80 bg-indigo-50/40 hover:border-indigo-300",
+      iconBg: "bg-indigo-100/80 text-indigo-600 ring-1 ring-indigo-200/70",
+      valueColor: "text-slate-900",
+      labelColor: "text-slate-600 group-hover:text-indigo-700",
       link: "/leads",
     },
     {
       label: "Won Deals",
       value: kpis.wonDeals,
       icon: Trophy,
+      dot: "bg-emerald-500",
       cardStyle:
-        "border-emerald-200/80 bg-emerald-50/70 hover:border-emerald-400/70",
-      iconBg: "bg-white/90 text-emerald-600 ring-1 ring-emerald-200/70",
-      valueColor: "text-emerald-950",
-      labelColor: "text-emerald-700/80 group-hover:text-emerald-900",
+        "border-emerald-200/80 bg-emerald-50/40 hover:border-emerald-300",
+      iconBg: "bg-emerald-100/80 text-emerald-600 ring-1 ring-emerald-200/70",
+      valueColor: "text-slate-900",
+      labelColor: "text-slate-600 group-hover:text-emerald-700",
       link: "/leads",
     },
     {
       label: "Conversion Rate",
       value: `${kpis.conversionRate}%`,
       icon: TrendingUp,
-      cardStyle: "border-sky-200/80 bg-sky-50/70 hover:border-sky-400/70",
-      iconBg: "bg-white/90 text-sky-600 ring-1 ring-sky-200/70",
-      valueColor: "text-sky-950",
-      labelColor: "text-sky-700/80 group-hover:text-sky-900",
+      dot: "bg-sky-500",
+      cardStyle: "border-sky-200/80 bg-sky-50/40 hover:border-sky-300",
+      iconBg: "bg-sky-100/80 text-sky-600 ring-1 ring-sky-200/70",
+      valueColor: "text-slate-900",
+      labelColor: "text-slate-600 group-hover:text-sky-700",
       link: "/leads",
     },
     {
       label: "Total Properties",
       value: kpis.totalProperties,
       icon: Building2,
-      cardStyle:
-        "border-violet-200/80 bg-violet-50/70 hover:border-violet-400/70",
-      iconBg: "bg-white/90 text-violet-600 ring-1 ring-violet-200/70",
-      valueColor: "text-violet-950",
-      labelColor: "text-violet-700/80 group-hover:text-violet-900",
+      dot: "bg-violet-500",
+      cardStyle: "border-violet-200/80 bg-violet-50/40 hover:border-violet-300",
+      iconBg: "bg-violet-100/80 text-violet-600 ring-1 ring-violet-200/70",
+      valueColor: "text-slate-900",
+      labelColor: "text-slate-600 group-hover:text-violet-700",
       link: "/properties",
     },
     {
       label: "Today's Follow-ups",
       value: kpis.todayFollowUps,
       icon: CalendarClock,
-      cardStyle: "border-amber-200/80 bg-amber-50/70 hover:border-amber-400/70",
-      iconBg: "bg-white/90 text-amber-600 ring-1 ring-amber-200/70",
-      valueColor: "text-amber-950",
-      labelColor: "text-amber-700/80 group-hover:text-amber-900",
+      dot: "bg-amber-500",
+      cardStyle: "border-amber-200/80 bg-amber-50/40 hover:border-amber-300",
+      iconBg: "bg-amber-100/80 text-amber-600 ring-1 ring-amber-200/70",
+      valueColor: "text-slate-900",
+      labelColor: "text-slate-600 group-hover:text-amber-700",
       link: "/follow-ups",
     },
     {
       label: "Overdue Tasks",
       value: kpis.overdueFollowUps,
       icon: AlertCircle,
+      dot: hasOverdue ? "bg-rose-500" : "bg-slate-400",
       cardStyle: hasOverdue
-        ? "border-rose-200/90 bg-rose-50/80 hover:border-rose-400/80"
-        : "border-slate-200/80 bg-slate-50/80 hover:border-slate-300",
+        ? "border-rose-200/90 bg-rose-50/50 hover:border-rose-300"
+        : "border-slate-200 bg-white hover:border-slate-300",
       iconBg: hasOverdue
-        ? "bg-white/90 text-rose-600 ring-1 ring-rose-200/80"
-        : "bg-white/90 text-slate-500 ring-1 ring-slate-200/80",
+        ? "bg-rose-100/80 text-rose-600 ring-1 ring-rose-200/80"
+        : "bg-slate-100 text-slate-500 ring-1 ring-slate-200/80",
       valueColor: hasOverdue ? "text-rose-700" : "text-slate-700",
       labelColor: hasOverdue
-        ? "text-rose-700/85 group-hover:text-rose-900"
-        : "text-slate-500 group-hover:text-slate-700",
+        ? "text-rose-700 group-hover:text-rose-800"
+        : "text-slate-600 group-hover:text-slate-800",
       link: "/follow-ups",
     },
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-6">
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-3 2xl:grid-cols-6">
       {cards.map((card) => {
         const Icon = card.icon;
         return (
           <Link
             key={card.label}
             to={card.link}
-            className={`group flex min-w-0 flex-col items-center justify-center rounded-2xl border p-4 text-center shadow-2xs transition hover:shadow-md sm:p-5 ${card.cardStyle}`}
+            className={`group flex min-w-0 items-center gap-3.5 rounded-2xl border bg-white p-4 shadow-2xs transition hover:-translate-y-0.5 hover:shadow-md ${card.cardStyle}`}
           >
             <div
-              className={`flex h-10 w-10 items-center justify-center rounded-xl sm:h-11 sm:w-11 ${card.iconBg}`}
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${card.iconBg}`}
             >
-              <Icon className="h-5 w-5" />
+              <Icon className="h-5 w-5" aria-hidden="true" />
             </div>
 
-            <p
-              className={`mt-3 text-xl font-bold tracking-tight tabular-nums sm:text-2xl ${card.valueColor}`}
-            >
-              {card.value}
-            </p>
-            <p
-              className={`mt-1 w-full truncate text-[11px] font-semibold sm:text-xs ${card.labelColor}`}
-            >
-              {card.label}
-            </p>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  className={`h-1.5 w-1.5 shrink-0 rounded-full ${card.dot}`}
+                />
+                <p
+                  className={`text-xs font-medium leading-tight transition ${card.labelColor}`}
+                >
+                  {card.label}
+                </p>
+              </div>
+              <p
+                className={`mt-1 text-2xl font-bold leading-none tracking-tight tabular-nums ${card.valueColor}`}
+              >
+                {card.value}
+              </p>
+            </div>
           </Link>
         );
       })}
