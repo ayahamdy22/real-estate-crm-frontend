@@ -163,11 +163,11 @@ export default function FollowUpsPage() {
       />
 
       {/* 3. Status Filter Tabs */}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-nowrap items-center gap-1 sm:gap-2">
         {STATUS_TABS.map((tab) => {
           const isActive = selectedStatus === tab;
           const label =
-            tab === "ALL" ? "All Tasks" : FOLLOW_UP_STATUS_CONFIG[tab].label;
+            tab === "ALL" ? "All" : FOLLOW_UP_STATUS_CONFIG[tab].label;
           const activeClass =
             tab === "ALL"
               ? "border-brand-600 bg-brand-50 text-brand-700"
@@ -181,7 +181,7 @@ export default function FollowUpsPage() {
                 setSelectedStatus(tab);
                 setPage(1);
               }}
-              className={`shrink-0 rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={`min-w-0 flex-1 rounded-xl border px-1.5 py-1.5 text-[10px] font-semibold whitespace-nowrap transition sm:flex-initial sm:px-3.5 sm:text-xs ${
                 isActive
                   ? `${activeClass} shadow-2xs`
                   : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
