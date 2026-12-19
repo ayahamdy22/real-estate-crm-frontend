@@ -31,6 +31,8 @@ interface PropertyFiltersBarProps {
   areas: AreaOption[];
   hasActiveFilters: boolean;
   onReset: () => void;
+  onAddClick?: () => void;
+  canManage?: boolean;
 }
 
 export default function PropertyFiltersBar({
@@ -49,32 +51,48 @@ export default function PropertyFiltersBar({
   areas,
   hasActiveFilters,
   onReset,
+  onAddClick,
+  canManage,
 }: PropertyFiltersBarProps) {
   return (
-    <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
-        {/* Search Title */}
-        <div className="relative lg:col-span-2">
-          <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+    <div className="space-y-2.5 rounded-2xl border border-slate-200 bg-white p-3 shadow-2xs sm:p-4">
+      {/* Row 1: Search + Add Button */}
+      <div className="flex items-center gap-2 sm:gap-3">
+        <div className="relative min-w-0 flex-1">
+          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search properties by title..."
-            className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pr-3 pl-10 text-sm text-slate-900 placeholder-slate-400 focus:border-brand-600 focus:bg-white focus:outline-none"
+            placeholder="Search by title..."
+            className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/70 pr-3 pl-9 text-sm text-slate-900 placeholder-slate-400 transition focus:border-brand-600 focus:bg-white focus:outline-none"
           />
         </div>
 
-        {/* Property Type */}
+        {canManage && onAddClick && (
+          <button
+            type="button"
+            onClick={onAddClick}
+            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-brand-600 px-3.5 text-xs font-semibold text-white shadow-xs transition hover:bg-brand-700 sm:px-4 sm:text-sm"
+          >
+            <span className="text-base leading-none">+</span>
+            <span className="hidden sm:inline">Add Property</span>
+            <span className="sm:hidden">Add</span>
+          </button>
+        )}
+      </div>
+
+      {/* Row 2: Filters (2 clean rows on mobile, 1 row on desktop) */}
+      <div className="grid grid-cols-3 gap-2 lg:grid-cols-12">
         <select
           aria-label="Filter by property type"
           value={propertyType}
           onChange={(e) =>
             onPropertyTypeChange(e.target.value as PropertyType | "")
           }
-          className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 focus:border-brand-600 focus:outline-none"
+          className="h-9 min-w-0 rounded-xl border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 focus:border-brand-600 focus:outline-none lg:col-span-2 lg:px-3"
         >
-          <option value="">All Property Types</option>
+          <option value="">All Types</option>
           {PROPERTY_TYPES_LIST.map((pt) => (
             <option key={pt} value={pt}>
               {PROPERTY_TYPES_CONFIG[pt].label}
@@ -82,12 +100,11 @@ export default function PropertyFiltersBar({
           ))}
         </select>
 
-        {/* Area */}
         <select
           aria-label="Filter by area"
           value={areaId}
           onChange={(e) => onAreaIdChange(e.target.value)}
-          className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 focus:border-brand-600 focus:outline-none"
+          className="h-9 min-w-0 rounded-xl border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 focus:border-brand-600 focus:outline-none lg:col-span-2 lg:px-3"
         >
           <option value="">All Areas</option>
           {areas.map((area) => (
@@ -97,14 +114,13 @@ export default function PropertyFiltersBar({
           ))}
         </select>
 
-        {/* Status */}
         <select
           aria-label="Filter by status"
           value={status}
           onChange={(e) =>
             onStatusChange(e.target.value as PropertyStatus | "")
           }
-          className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 focus:border-brand-600 focus:outline-none"
+          className="h-9 min-w-0 rounded-xl border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 focus:border-brand-600 focus:outline-none lg:col-span-2 lg:px-3"
         >
           <option value="">All Statuses</option>
           {PROPERTY_STATUS_LIST.map((st) => (
@@ -114,8 +130,8 @@ export default function PropertyFiltersBar({
           ))}
         </select>
 
-        {/* Price Range */}
-        <div className="flex items-center gap-2">
+        {/* Min / Max Price */}
+        <div className="col-span-3 grid grid-cols-2 gap-2 lg:col-span-4">
           <input
             type="text"
             inputMode="numeric"
@@ -125,7 +141,7 @@ export default function PropertyFiltersBar({
               onMinPriceChange(e.target.value.replace(/\D/g, ""))
             }
             placeholder="Min EGP"
-            className="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs focus:border-brand-600 focus:outline-none"
+            className="h-9 w-full min-w-0 rounded-xl border border-slate-200 px-3 text-xs focus:border-brand-600 focus:outline-none"
           />
           <input
             type="text"
@@ -136,23 +152,22 @@ export default function PropertyFiltersBar({
               onMaxPriceChange(e.target.value.replace(/\D/g, ""))
             }
             placeholder="Max EGP"
-            className="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-xs focus:border-brand-600 focus:outline-none"
+            className="h-9 w-full min-w-0 rounded-xl border border-slate-200 px-3 text-xs focus:border-brand-600 focus:outline-none"
           />
         </div>
-      </div>
 
-      {hasActiveFilters && (
-        <div className="flex justify-end">
+        {/* Reset */}
+        {hasActiveFilters && (
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600 hover:text-brand-700"
+            className="col-span-3 inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-brand-200 bg-brand-50/70 px-3 text-xs font-semibold text-brand-700 transition hover:bg-brand-100 lg:col-span-2"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            <span>Reset all filters</span>
+            <span>Reset</span>
           </button>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

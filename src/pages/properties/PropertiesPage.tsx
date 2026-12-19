@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Plus, Building2 } from "lucide-react";
+import { Building2 } from "lucide-react";
 import {
   useGetPropertiesQuery,
   useDeletePropertyMutation,
@@ -126,20 +126,6 @@ export default function PropertiesPage() {
             with clients.
           </p>
         </div>
-
-        {canManage && (
-          <button
-            type="button"
-            onClick={() => {
-              setEditingProperty(null);
-              setIsModalOpen(true);
-            }}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700"
-          >
-            <Plus className="h-4 w-4" />
-            <span>Add Property</span>
-          </button>
-        )}
       </div>
 
       {/* Filters Toolbar */}
@@ -174,6 +160,11 @@ export default function PropertiesPage() {
         areas={areas}
         hasActiveFilters={hasActiveFilters}
         onReset={handleResetFilters}
+        canManage={canManage}
+        onAddClick={() => {
+          setEditingProperty(null);
+          setIsModalOpen(true);
+        }}
       />
 
       {/* Properties Grid */}
