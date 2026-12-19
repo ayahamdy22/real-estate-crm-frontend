@@ -20,6 +20,7 @@ import { type UserRole } from "../../store/slices/authSlice";
 import { useAppDispatch } from "../../store/store";
 import { showNotification } from "../../store/slices/uiSlice";
 import { validateEnglishEmail, validatePassword } from "../../common/utils";
+import { isValidPhone, normalizePhone } from "../../common/constants/regex";
 
 interface TeamMemberFormModalProps {
   isOpen: boolean;
@@ -102,7 +103,6 @@ export default function TeamMemberFormModal({
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
-  // Close on Escape
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -122,7 +122,8 @@ export default function TeamMemberFormModal({
     e.preventDefault();
     setErrorMsg("");
 
-    if (form.name.trim().length < 2) {
+    const trimmedName = form.name.trim();
+    if (trimmedName.length < 2) {
       setErrorMsg("Full name must be at least 2 characters.");
       return;
     }
@@ -141,12 +142,20 @@ export default function TeamMemberFormModal({
       }
     }
 
+    const cleanPhone = normalizePhone(form.phone);
+    if (cleanPhone && !isValidPhone(cleanPhone)) {
+      setErrorMsg(
+        "Enter a valid Egyptian mobile (010/011/012/015) or international number (e.g. +201000000000).",
+      );
+      return;
+    }
+
     try {
       if (editingMember) {
         await updateUser({
           id: editingMember.id,
-          name: form.name.trim(),
-          phone: form.phone.trim(),
+          name: trimmedName,
+          phone: cleanPhone,
           ...(!isSelf && {
             role: form.role,
             status: form.status,
@@ -156,22 +165,22 @@ export default function TeamMemberFormModal({
         dispatch(
           showNotification({
             type: "success",
-            message: `${form.name.trim()}'s account updated successfully.`,
+            message: `${trimmedName}'s account updated successfully.`,
           }),
         );
       } else {
         await createUser({
-          name: form.name.trim(),
+          name: trimmedName,
           email: form.email.trim().toLowerCase(),
           password: form.password,
-          ...(form.phone.trim() ? { phone: form.phone.trim() } : {}),
+          ...(cleanPhone ? { phone: cleanPhone } : {}),
           role: form.role,
         }).unwrap();
 
         dispatch(
           showNotification({
             type: "success",
-            message: `${form.name.trim()} added to your team.`,
+            message: `${trimmedName} added to your team.`,
           }),
         );
       }
@@ -199,7 +208,6 @@ export default function TeamMemberFormModal({
         aria-labelledby={ids.title}
         className="animate-fade-in relative z-10 flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-white shadow-2xl sm:max-h-[90dvh] sm:rounded-2xl"
       >
-        {/* Header */}
         <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
           <div className="min-w-0">
             <h3
@@ -229,7 +237,6 @@ export default function TeamMemberFormModal({
           noValidate
           className="flex min-h-0 flex-1 flex-col"
         >
-          {/* Scrollable body */}
           <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4 sm:px-6">
             {errorMsg && (
               <div
@@ -240,7 +247,6 @@ export default function TeamMemberFormModal({
               </div>
             )}
 
-            {/* Full name */}
             <div>
               <label htmlFor={ids.name} className={labelClass}>
                 Full name
@@ -254,13 +260,12 @@ export default function TeamMemberFormModal({
                   autoComplete="name"
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  placeholder="e.g. Omar Khaled"
+                  placeholder="e.g. Aya Bandary"
                   className={`${inputClass} pr-3 pl-10`}
                 />
               </div>
             </div>
 
-            {/* Email + phone side by side on larger screens */}
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label htmlFor={ids.email} className={labelClass}>
@@ -295,12 +300,14 @@ export default function TeamMemberFormModal({
                   <input
                     id={ids.phone}
                     type="tel"
+                    inputMode="tel"
                     dir="ltr"
                     autoComplete="off"
                     value={form.phone}
-                    onChange={(e) =>
-                      setForm({ ...form, phone: e.target.value })
-                    }
+                    onChange={(e) => {
+                      const next = e.target.value.replace(/[^\d+\s()-]/g, "");
+                      setForm({ ...form, phone: next });
+                    }}
                     placeholder="+20 100 000 0000"
                     className={`${inputClass} pr-3 pl-10`}
                   />
@@ -308,7 +315,6 @@ export default function TeamMemberFormModal({
               </div>
             </div>
 
-            {/* Temporary password (create only) */}
             {!editingMember && (
               <div>
                 <label htmlFor={ids.password} className={labelClass}>
@@ -350,7 +356,6 @@ export default function TeamMemberFormModal({
               </div>
             )}
 
-            {/* Role */}
             <fieldset>
               <legend className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-slate-700">
                 <Shield
@@ -392,7 +397,6 @@ export default function TeamMemberFormModal({
               )}
             </fieldset>
 
-            {/* Status (edit only, not self) */}
             {editingMember && !isSelf && (
               <fieldset>
                 <legend className={labelClass}>Account status</legend>
@@ -424,7 +428,6 @@ export default function TeamMemberFormModal({
             )}
           </div>
 
-          {/* Sticky footer */}
           <div className="flex items-center justify-end gap-2 border-t border-slate-100 bg-white px-5 py-3.5 sm:px-6">
             <button
               type="button"

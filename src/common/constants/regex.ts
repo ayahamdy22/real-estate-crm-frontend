@@ -3,12 +3,21 @@ export const ARABIC_REGEX = /[\u0600-\u06FF]/;
 export const STRONG_PASSWORD_REGEX =
   /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[A-Za-z\d@$!%*?&#^()_\-+=]{6,}$/;
 
+// Accepts Egyptian mobile (010/011/012/015 + 8 digits) or E.164 international (+countryCode + subscriber)
+export const PHONE_REGEX = /^(?:01[0125]\d{8}|\+[1-9]\d{7,14})$/;
+
+export const normalizePhone = (phone: string) =>
+  phone.replace(/[\s()-]/g, "").trim();
+
+export const isValidPhone = (phone: string) =>
+  PHONE_REGEX.test(normalizePhone(phone));
+
 export const VALIDATION_PATTERNS = {
   EMAIL: EMAIL_REGEX,
   ARABIC: ARABIC_REGEX,
   STRONG_PASSWORD: STRONG_PASSWORD_REGEX,
   FULL_NAME: /^[a-zA-Z\u0600-\u06FF\s'-]{2,80}$/,
-  PHONE: /^(?:\+?[1-9]\d{9,14}|01[0125]\d{8})$/,
+  PHONE: PHONE_REGEX,
   POSITIVE_INT: /^\d+$/,
   BUDGET_AMOUNT: /^[1-9]\d*(\.\d{1,2})?$/,
   SAFE_TEXT: /^[a-zA-Z0-9\u0600-\u06FF\s.,!?()\-_:/'"\n\r]+$/,

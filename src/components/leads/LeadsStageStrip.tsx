@@ -20,7 +20,7 @@ export default function LeadsStageStrip({
     <div
       role="tablist"
       aria-label="Filter leads by stage"
-      className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] lg:flex-wrap [&::-webkit-scrollbar]:hidden"
+      className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 [scrollbar-width:none] lg:flex-wrap [&::-webkit-scrollbar]:hidden"
     >
       {stages.map((stage) => {
         const isActive = selectedStatus === stage;
