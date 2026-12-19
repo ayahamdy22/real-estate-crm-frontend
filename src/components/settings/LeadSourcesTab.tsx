@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { Share2, Pencil, Trash2, Users, X, Loader2 } from "lucide-react";
 import {
   useGetLeadSourcesQuery,
@@ -19,7 +19,6 @@ export default function LeadSourcesTab() {
 
   const [page, setPage] = useState(1);
   const [searchInput, setSearchInput] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<ActiveStatusFilter>("ALL");
 
   // Modal State
@@ -28,22 +27,15 @@ export default function LeadSourcesTab() {
   const [form, setForm] = useState({ name: "", isActive: true });
   const [formError, setFormError] = useState("");
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(searchInput.trim());
-      setPage(1);
-    }, 350);
-    return () => clearTimeout(timer);
-  }, [searchInput]);
+  const isSearching = searchInput.trim().length > 0;
 
   const {
     data: sourcesRes,
     isLoading,
     isFetching,
   } = useGetLeadSourcesQuery({
-    page,
-    limit: 9,
-    ...(debouncedSearch && { name: debouncedSearch }),
+    page: isSearching ? 1 : page,
+    limit: isSearching ? 100 : 9,
     ...(statusFilter !== "ALL" && { isActive: statusFilter === "ACTIVE" }),
   });
 
@@ -54,9 +46,15 @@ export default function LeadSourcesTab() {
   const [deleteLeadSource] = useDeleteLeadSourceMutation();
   const isSubmitting = isCreating || isUpdating;
 
-  const sources = sourcesRes?.data || [];
-  const totalPages = sourcesRes?.totalPages || 1;
-  const totalCount = sourcesRes?.total || 0;
+  const sources = useMemo(() => {
+    const list = sourcesRes?.data || [];
+    const q = searchInput.trim().toLowerCase();
+    if (!q) return list;
+    return list.filter((s) => s.name.toLowerCase().includes(q));
+  }, [sourcesRes?.data, searchInput]);
+
+  const totalCount = isSearching ? sources.length : sourcesRes?.total || 0;
+  const totalPages = isSearching ? 1 : sourcesRes?.totalPages || 1;
 
   const openCreateModal = () => {
     setEditingSource(null);
@@ -165,7 +163,10 @@ export default function LeadSourcesTab() {
         subtitle="Track where your prospects come from (e.g., Facebook Ads, Property Finder, Referral)."
         totalCount={totalCount}
         search={searchInput}
-        onSearchChange={setSearchInput}
+        onSearchChange={(val) => {
+          setSearchInput(val);
+          setPage(1);
+        }}
         statusFilter={statusFilter}
         onStatusFilterChange={(val) => {
           setStatusFilter(val);
@@ -213,7 +214,7 @@ export default function LeadSourcesTab() {
               }`}
             >
               <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
+                <div className="flex min-w-0 items-center gap-3">
                   <div
                     className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
                       source.isActive
@@ -289,14 +290,13 @@ export default function LeadSourcesTab() {
         onPageChange={setPage}
       />
 
-      {/* Add / Edit Source Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
             className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"
             onClick={() => setIsModalOpen(false)}
           />
-          <div className="relative z-10 w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl animate-fade-in">
+          <div className="animate-fade-in relative z-10 w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="text-base font-bold text-slate-900">
                 {editingSource ? "Edit Lead Source" : "Add Lead Source"}

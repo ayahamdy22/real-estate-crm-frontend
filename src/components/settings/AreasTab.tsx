@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import {
   MapPin,
   Pencil,
@@ -27,7 +27,6 @@ export default function AreasTab() {
 
   const [page, setPage] = useState(1);
   const [searchInput, setSearchInput] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<ActiveStatusFilter>("ALL");
 
   // Modal State
@@ -41,22 +40,15 @@ export default function AreasTab() {
   });
   const [formError, setFormError] = useState("");
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(searchInput.trim());
-      setPage(1);
-    }, 350);
-    return () => clearTimeout(timer);
-  }, [searchInput]);
+  const isSearching = searchInput.trim().length > 0;
 
   const {
     data: areasRes,
     isLoading,
     isFetching,
   } = useGetAreasQuery({
-    page,
-    limit: 9,
-    ...(debouncedSearch && { name: debouncedSearch }),
+    page: isSearching ? 1 : page,
+    limit: isSearching ? 100 : 9,
     ...(statusFilter !== "ALL" && { isActive: statusFilter === "ACTIVE" }),
   });
 
@@ -65,9 +57,19 @@ export default function AreasTab() {
   const [deleteArea] = useDeleteAreaMutation();
   const isSubmitting = isCreating || isUpdating;
 
-  const areas = areasRes?.data || [];
-  const totalPages = areasRes?.totalPages || 1;
-  const totalCount = areasRes?.total || 0;
+  const areas = useMemo(() => {
+    const list = areasRes?.data || [];
+    const q = searchInput.trim().toLowerCase();
+    if (!q) return list;
+    return list.filter(
+      (a) =>
+        a.name.toLowerCase().includes(q) ||
+        (a.city && a.city.toLowerCase().includes(q)),
+    );
+  }, [areasRes?.data, searchInput]);
+
+  const totalCount = isSearching ? areas.length : areasRes?.total || 0;
+  const totalPages = isSearching ? 1 : areasRes?.totalPages || 1;
 
   const openCreateModal = () => {
     setEditingArea(null);
@@ -186,7 +188,10 @@ export default function AreasTab() {
         subtitle="Manage supported neighborhoods and cities for properties and client preferences."
         totalCount={totalCount}
         search={searchInput}
-        onSearchChange={setSearchInput}
+        onSearchChange={(val) => {
+          setSearchInput(val);
+          setPage(1);
+        }}
         statusFilter={statusFilter}
         onStatusFilterChange={(val) => {
           setStatusFilter(val);
@@ -194,7 +199,7 @@ export default function AreasTab() {
         }}
         addButtonLabel="Add Area"
         onAddClick={openCreateModal}
-        searchPlaceholder="Search area name..."
+        searchPlaceholder="Search area or city..."
       />
 
       {isLoading ? (
@@ -235,7 +240,7 @@ export default function AreasTab() {
               }`}
             >
               <div className="flex items-start justify-between gap-3">
-                <div className="flex items-start gap-3 min-w-0">
+                <div className="flex min-w-0 items-start gap-3">
                   <div
                     className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
                       area.isActive
@@ -256,7 +261,6 @@ export default function AreasTab() {
                   </div>
                 </div>
 
-                {/* One-Click Active Toggle */}
                 <button
                   type="button"
                   onClick={() => handleToggleActive(area)}
@@ -322,14 +326,13 @@ export default function AreasTab() {
         onPageChange={setPage}
       />
 
-      {/* Add / Edit Area Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
             className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"
             onClick={() => setIsModalOpen(false)}
           />
-          <div className="relative z-10 w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl animate-fade-in">
+          <div className="animate-fade-in relative z-10 w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <h3 className="text-base font-bold text-slate-900">
                 {editingArea ? "Edit Area" : "Add New Area"}
