@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Plus, Search, CalendarCheck2, RotateCcw, X } from "lucide-react";
 import {
   useGetFollowUpsQuery,
@@ -16,7 +16,9 @@ import {
 import FollowUpCard from "../../components/follow-ups/FollowUpCard";
 import FollowUpFormModal from "../../components/follow-ups/FollowUpFormModal";
 import FollowUpRescheduleModal from "../../components/follow-ups/FollowUpRescheduleModal";
-import FollowUpStatsStrip from "../../components/follow-ups/FollowUpStatsStrip";
+import FollowUpStatsStrip, {
+  type FollowUpFilter,
+} from "../../components/follow-ups/FollowUpStatsStrip";
 import PaginationBar from "../../common/ui/PaginationBar";
 
 const STATUS_TABS: ("ALL" | FollowUpStatus)[] = [
@@ -28,9 +30,7 @@ export default function FollowUpsPage() {
   const dispatch = useAppDispatch();
 
   const [page, setPage] = useState(1);
-  const [selectedStatus, setSelectedStatus] = useState<"ALL" | FollowUpStatus>(
-    "ALL",
-  );
+  const [selectedStatus, setSelectedStatus] = useState<FollowUpFilter>("ALL");
   const [searchInput, setSearchInput] = useState("");
   const [debouncedNotes, setDebouncedNotes] = useState("");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -47,6 +47,18 @@ export default function FollowUpsPage() {
     return () => clearTimeout(timer);
   }, [searchInput]);
 
+  // "Today" is a date range, not a status, so it is filtered in the browser
+  // (local timezone) on top of a larger page of results.
+  const isToday = selectedStatus === "TODAY";
+  const todayBounds = useMemo(() => {
+    if (!isToday) return null;
+    const start = new Date();
+    start.setHours(0, 0, 0, 0);
+    const end = new Date();
+    end.setHours(23, 59, 59, 999);
+    return { start: start.getTime(), end: end.getTime() };
+  }, [isToday]);
+
   const { data: statsRes, isLoading: isStatsLoading } =
     useGetFollowUpStatsQuery();
 
@@ -55,17 +67,31 @@ export default function FollowUpsPage() {
     isLoading,
     isFetching,
   } = useGetFollowUpsQuery({
-    page,
-    limit: 10,
-    ...(selectedStatus !== "ALL" && { status: selectedStatus }),
+    page: isToday ? 1 : page,
+    limit: isToday ? 100 : 10,
+    ...(selectedStatus !== "ALL" &&
+      selectedStatus !== "TODAY" && { status: selectedStatus }),
     ...(debouncedNotes && { notes: debouncedNotes }),
   });
 
   const [updateStatus] = useUpdateFollowUpStatusMutation();
 
-  const followUps = followUpsRes?.data || [];
-  const totalPages = followUpsRes?.totalPages || 1;
-  const totalCount = followUpsRes?.total || 0;
+  const allRows = followUpsRes?.data || [];
+  const todayRows =
+    isToday && todayBounds
+      ? allRows.filter((f) => {
+          const t = new Date(f.dueAt).getTime();
+          return t >= todayBounds.start && t <= todayBounds.end;
+        })
+      : null;
+
+  const followUps = todayRows
+    ? todayRows.slice((page - 1) * 10, page * 10)
+    : allRows;
+  const totalCount = todayRows ? todayRows.length : followUpsRes?.total || 0;
+  const totalPages = todayRows
+    ? Math.max(1, Math.ceil(todayRows.length / 10))
+    : followUpsRes?.totalPages || 1;
   const hasFilters = selectedStatus !== "ALL" || Boolean(debouncedNotes);
 
   const handleStatusChange = async (id: number, status: FollowUpStatus) => {
@@ -97,7 +123,7 @@ export default function FollowUpsPage() {
     setPage(1);
   };
 
-  const selectStatus = (status: "ALL" | FollowUpStatus) => {
+  const selectStatus = (status: FollowUpFilter) => {
     setSelectedStatus(status);
     setPage(1);
   };

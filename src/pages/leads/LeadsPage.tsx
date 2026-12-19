@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Plus, Search, Filter, RotateCcw } from "lucide-react";
+import { Plus, Search, Filter, RotateCcw, X } from "lucide-react";
 import {
   useGetLeadsQuery,
   useUpdateLeadMutation,
@@ -42,7 +42,7 @@ export default function LeadsPage() {
     const timer = setTimeout(() => {
       setDebouncedSearch(searchInput.trim());
       setPage(1);
-    }, 150);
+    }, 300);
     return () => clearTimeout(timer);
   }, [searchInput]);
 
@@ -141,47 +141,77 @@ export default function LeadsPage() {
 
   const headerBadgeText = hasSearchOrSourceFilter
     ? `${totalCount} ${totalCount === 1 ? "match" : "matches"}`
-    : `${overview?.kpis.totalLeads ?? totalCount} Total`;
+    : `${overview?.kpis.totalLeads ?? totalCount} total`;
 
   return (
-    <div className="space-y-4 sm:space-y-6">
-      {/* Header */}
-      <div>
-        <div className="flex items-center gap-2">
-          <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-            Leads Pipeline
-          </h1>
-          <span
-            className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold tabular-nums ${
-              hasSearchOrSourceFilter
-                ? "bg-amber-50 text-amber-700 ring-1 ring-amber-200/80"
-                : "bg-brand-50 text-brand-700"
-            }`}
-          >
-            {headerBadgeText}
-          </span>
+    <div className="mx-auto w-full max-w-7xl space-y-5 sm:space-y-6">
+      {/* Header: title + Add (always on top, side by side) */}
+      <header className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+              Leads pipeline
+            </h1>
+            <span
+              className={`rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${
+                hasSearchOrSourceFilter
+                  ? "bg-amber-50 text-amber-700 ring-1 ring-amber-200/80"
+                  : "bg-brand-50 text-brand-700"
+              }`}
+            >
+              {headerBadgeText}
+            </span>
+          </div>
+          <p className="mt-1 max-w-2xl text-sm text-slate-500">
+            Track prospects, update deal stages, and match them with available
+            properties.
+          </p>
         </div>
-        <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
-          Track prospects, update deal stages, and match them with available
-          properties.
-        </p>
-      </div>
 
-      {/* Row 1: Search + All Sources + Add */}
-      <div className="flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white p-2 shadow-2xs sm:gap-2.5 sm:p-3">
+        <button
+          type="button"
+          onClick={openCreateModal}
+          aria-label="Add lead"
+          className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 sm:px-4"
+        >
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          <span className="sm:hidden">Add</span>
+          <span className="hidden sm:inline">Add lead</span>
+        </button>
+      </header>
+
+      {/* Toolbar: search + source side by side on every screen size */}
+      <div className="flex items-center gap-2 sm:gap-3">
         <div className="relative min-w-0 flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+            aria-hidden="true"
+          />
           <input
-            type="text"
+            type="search"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Search by name or phone..."
-            className="h-9 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 pr-2.5 pl-8 text-xs text-slate-900 placeholder-slate-400 transition focus:border-brand-600 focus:bg-white focus:outline-none"
+            placeholder="Search name or phone"
+            aria-label="Search leads by name or phone"
+            className="h-11 w-full rounded-xl border border-slate-200 bg-white pr-9 pl-10 text-sm text-slate-900 shadow-2xs placeholder-slate-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-100 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
           />
+          {searchInput && (
+            <button
+              type="button"
+              onClick={() => setSearchInput("")}
+              aria-label="Clear search"
+              className="absolute top-1/2 right-2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
         </div>
 
-        <div className="relative w-28 shrink-0 sm:w-40">
-          <Filter className="pointer-events-none absolute top-1/2 left-2.5 hidden h-3.5 w-3.5 -translate-y-1/2 text-slate-400 sm:block" />
+        <div className="relative w-[9.5rem] shrink-0 sm:w-52">
+          <Filter
+            className="pointer-events-none absolute top-1/2 left-3 hidden h-4 w-4 -translate-y-1/2 text-slate-400 sm:block"
+            aria-hidden="true"
+          />
           <select
             aria-label="Filter by source"
             value={selectedSourceId}
@@ -189,9 +219,9 @@ export default function LeadsPage() {
               setSelectedSourceId(e.target.value);
               setPage(1);
             }}
-            className="h-9 w-full rounded-xl border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 focus:border-brand-600 focus:outline-none sm:pr-3 sm:pl-8"
+            className="h-11 w-full truncate rounded-xl border border-slate-200 bg-white pr-2 pl-3 text-sm font-medium text-slate-700 shadow-2xs focus:border-brand-600 focus:ring-2 focus:ring-brand-100 focus:outline-none sm:pl-9"
           >
-            <option value="">All Sources</option>
+            <option value="">All sources</option>
             {sources.map((src: any) => (
               <option key={src.id} value={src.id}>
                 {src.name}
@@ -204,25 +234,16 @@ export default function LeadsPage() {
           <button
             type="button"
             onClick={handleResetFilters}
-            title="Reset all filters"
-            className="inline-flex h-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 px-2 text-slate-600 transition hover:bg-slate-50"
+            aria-label="Reset all filters"
+            title="Reset filters"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-2xs transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
+            <RotateCcw className="h-4 w-4" aria-hidden="true" />
           </button>
         )}
-
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="inline-flex h-9 shrink-0 items-center gap-1 rounded-xl bg-brand-600 px-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-brand-700 sm:px-3.5"
-        >
-          <Plus className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Add Lead</span>
-          <span className="sm:hidden">Add</span>
-        </button>
       </div>
 
-      {/* Row 2: Single-row Stage Strip across all viewports */}
+      {/* Stage filter */}
       <LeadsStageStrip
         stages={ALL_STAGES}
         selectedStatus={selectedStatus}
@@ -233,9 +254,12 @@ export default function LeadsPage() {
         }}
       />
 
-      {/* Table / Cards Content */}
+      {/* Table / cards */}
       {isLoading ? (
-        <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+        <div
+          aria-busy="true"
+          className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6"
+        >
           {[1, 2, 3, 4, 5].map((n) => (
             <div
               key={n}
@@ -244,7 +268,10 @@ export default function LeadsPage() {
           ))}
         </div>
       ) : (
-        <div className={isFetching ? "opacity-70 transition-opacity" : ""}>
+        <div
+          aria-live="polite"
+          className={isFetching ? "opacity-60 transition-opacity" : ""}
+        >
           <LeadsTable
             leads={leads}
             canDelete={canDelete}
@@ -258,7 +285,6 @@ export default function LeadsPage() {
         </div>
       )}
 
-      {/* Pagination Footer */}
       <PaginationBar
         page={page}
         totalPages={totalPages}
@@ -267,7 +293,6 @@ export default function LeadsPage() {
         onPageChange={setPage}
       />
 
-      {/* Create / Edit Modal */}
       <LeadFormModal
         key={isModalOpen ? (editingLead?.id ?? "create") : "closed"}
         isOpen={isModalOpen}

@@ -11,31 +11,58 @@ interface LeadsTableProps {
   onDelete: (lead: Lead) => void;
 }
 
-const CARD_STYLE_BY_STATUS: Record<string, string> = {
-  INQUIRY: "border-sky-200 border-l-4 border-l-sky-500 bg-sky-50/80",
-  QUALIFIED: "border-indigo-200 border-l-4 border-l-indigo-500 bg-indigo-50/80",
-  SERIOUS: "border-violet-200 border-l-4 border-l-violet-500 bg-violet-50/80",
-  VIEWING: "border-cyan-200 border-l-4 border-l-cyan-500 bg-cyan-50/80",
-  NEGOTIATION: "border-amber-200 border-l-4 border-l-amber-500 bg-amber-50/85",
-  WON: "border-emerald-200 border-l-4 border-l-emerald-500 bg-emerald-50/85",
-  LOST: "border-rose-200 border-l-4 border-l-rose-500 bg-rose-50/80",
-  ARCHIVED: "border-slate-300 border-l-4 border-l-slate-400 bg-slate-100/80",
+const formatBudget = (min?: number | null, max?: number | null) => {
+  if (!min && !max) return "Not specified";
+  const fmt = (n: number) =>
+    n >= 1_000_000
+      ? `${(n / 1_000_000).toFixed(1).replace(/\.0$/, "")}M`
+      : `${Math.round(n / 1_000)}K`;
+  if (min && max) return `${fmt(min)} – ${fmt(max)} EGP`;
+  if (min) return `From ${fmt(min)} EGP`;
+  return `Up to ${fmt(max!)} EGP`;
 };
 
-const ROW_STYLE_BY_STATUS: Record<string, string> = {
-  INQUIRY: "border-l-4 border-l-sky-500 bg-sky-50/40 hover:bg-sky-50/80",
-  QUALIFIED:
-    "border-l-4 border-l-indigo-500 bg-indigo-50/40 hover:bg-indigo-50/80",
-  SERIOUS:
-    "border-l-4 border-l-violet-500 bg-violet-50/40 hover:bg-violet-50/80",
-  VIEWING: "border-l-4 border-l-cyan-500 bg-cyan-50/40 hover:bg-cyan-50/80",
-  NEGOTIATION:
-    "border-l-4 border-l-amber-500 bg-amber-50/45 hover:bg-amber-50/85",
-  WON: "border-l-4 border-l-emerald-500 bg-emerald-50/45 hover:bg-emerald-50/85",
-  LOST: "border-l-4 border-l-rose-500 bg-rose-50/40 hover:bg-rose-50/80",
-  ARCHIVED:
-    "border-l-4 border-l-slate-400 bg-slate-50/70 hover:bg-slate-100/80",
-};
+function StageSelect({
+  lead,
+  onChange,
+  className = "",
+}: {
+  lead: Lead;
+  onChange: (leadId: number, status: LeadStatus) => void;
+  className?: string;
+}) {
+  const cfg = LEAD_STATUS_CONFIG[lead.status] || LEAD_STATUS_CONFIG.INQUIRY;
+  return (
+    <select
+      aria-label={`Change stage for ${lead.name}`}
+      value={lead.status}
+      onChange={(e) => onChange(lead.id, e.target.value as LeadStatus)}
+      className={`cursor-pointer rounded-full border px-2.5 py-1 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 ${cfg.badge} ${className}`}
+    >
+      {LEAD_STAGES_ORDER.map((st) => (
+        <option key={st} value={st} className="bg-white text-slate-900">
+          {LEAD_STATUS_CONFIG[st].label}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+function Avatar({ name, size }: { name: string; size: "sm" | "md" }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`flex shrink-0 items-center justify-center rounded-full bg-brand-50 font-bold text-brand-700 ${
+        size === "md" ? "h-10 w-10 text-sm" : "h-9 w-9 text-xs"
+      }`}
+    >
+      {name.charAt(0).toUpperCase()}
+    </div>
+  );
+}
+
+const iconBtn =
+  "inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300";
 
 export default function LeadsTable({
   leads,
@@ -44,29 +71,18 @@ export default function LeadsTable({
   onEdit,
   onDelete,
 }: LeadsTableProps) {
-  const formatBudget = (min?: number | null, max?: number | null) => {
-    if (!min && !max) return "Not specified";
-    const fmt = (n: number) =>
-      n >= 1_000_000
-        ? `${(n / 1_000_000).toFixed(1).replace(/\.0$/, "")}M`
-        : `${Math.round(n / 1_000)}K`;
-    if (min && max) return `${fmt(min)} - ${fmt(max)} EGP`;
-    if (min) return `From ${fmt(min)} EGP`;
-    return `Up to ${fmt(max!)} EGP`;
-  };
-
   if (leads.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white py-16 text-center">
+      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-14 text-center sm:py-16">
         <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
-          <Users className="h-6 w-6" />
+          <Users className="h-6 w-6" aria-hidden="true" />
         </div>
-        <h3 className="mt-4 text-base font-bold text-slate-900">
-          No matching leads found
+        <h3 className="mt-4 text-base font-semibold text-slate-900">
+          No matching leads
         </h3>
-        <p className="mt-1 max-w-sm text-xs text-slate-500">
-          Try clearing your active search filters or add a new lead to start
-          tracking deals.
+        <p className="mt-1 max-w-sm text-sm text-slate-500">
+          Try a different search or stage, or add a new lead to start tracking
+          deals.
         </p>
       </div>
     );
@@ -74,80 +90,70 @@ export default function LeadsTable({
 
   return (
     <>
-      {/* Mobile Cards */}
+      {/* Mobile cards */}
       <div className="space-y-3 md:hidden">
         {leads.map((lead) => {
-          const statusStyle =
+          const cfg =
             LEAD_STATUS_CONFIG[lead.status] || LEAD_STATUS_CONFIG.INQUIRY;
-          const cardStyle =
-            CARD_STYLE_BY_STATUS[lead.status] ||
-            "border-slate-200 border-l-4 border-l-slate-400 bg-white";
           const areasText = lead.preferredAreas?.length
             ? lead.preferredAreas.map((pa) => pa.area.name).join(", ")
-            : "Any Area";
+            : "Any area";
 
           return (
-            <div
+            <article
               key={lead.id}
-              className={`rounded-2xl border p-4 shadow-2xs transition ${cardStyle}`}
+              className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 ps-5 shadow-2xs"
             >
-              <div className="flex items-start justify-between gap-2.5">
+              <span
+                aria-hidden="true"
+                className={`absolute inset-y-0 start-0 w-1 ${cfg.dot}`}
+              />
+
+              <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-sm font-bold text-brand-700 shadow-2xs ring-1 ring-slate-200/80">
-                    {lead.name.charAt(0).toUpperCase()}
-                  </div>
+                  <Avatar name={lead.name} size="md" />
                   <div className="min-w-0">
                     <Link
                       to={`/leads/${lead.id}`}
-                      className="block truncate font-bold text-slate-900 hover:text-brand-600"
+                      className="block truncate font-semibold text-slate-900 hover:text-brand-600"
                     >
                       {lead.name}
                     </Link>
-                    <div className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-600">
-                      <Phone className="h-3 w-3 shrink-0 text-slate-400" />
+                    <a
+                      href={`tel:${lead.phone}`}
+                      className="mt-0.5 inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-800"
+                    >
+                      <Phone className="h-3 w-3 shrink-0" aria-hidden="true" />
                       <span dir="ltr">{lead.phone}</span>
-                    </div>
+                    </a>
                   </div>
                 </div>
 
-                <select
-                  aria-label={`Change status for ${lead.name}`}
-                  value={lead.status}
-                  onChange={(e) =>
-                    onQuickStatusChange(lead.id, e.target.value as LeadStatus)
-                  }
-                  className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-semibold focus:outline-none ${statusStyle.badge}`}
-                >
-                  {LEAD_STAGES_ORDER.map((st) => (
-                    <option
-                      key={st}
-                      value={st}
-                      className="bg-white text-slate-900"
-                    >
-                      {LEAD_STATUS_CONFIG[st].label}
-                    </option>
-                  ))}
-                </select>
+                <StageSelect
+                  lead={lead}
+                  onChange={onQuickStatusChange}
+                  className="shrink-0"
+                />
               </div>
 
-              <div className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-200/80 pt-3 text-xs">
-                <div>
-                  <p className="text-[11px] text-slate-500">Budget</p>
-                  <p className="font-semibold text-slate-800">
+              <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 text-xs">
+                <div className="min-w-0">
+                  <dt className="text-slate-500">Budget</dt>
+                  <dd className="mt-0.5 font-semibold text-slate-900">
                     {formatBudget(lead.budgetMin, lead.budgetMax)}
-                  </p>
+                  </dd>
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[11px] text-slate-500">Areas</p>
-                  <p className="truncate font-medium text-slate-700">
+                  <dt className="text-slate-500">Areas</dt>
+                  <dd className="mt-0.5 truncate font-medium text-slate-700">
                     {areasText}
-                  </p>
+                  </dd>
                 </div>
-              </div>
+              </dl>
 
-              <div className="mt-3 flex items-center justify-between border-t border-slate-200/80 pt-3">
-                <div className="flex min-w-0 items-center gap-2 text-xs text-slate-600">
-                  <span className="shrink-0 rounded-lg bg-white px-2 py-0.5 font-medium text-slate-700 ring-1 ring-slate-200/80">
+              <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                <div className="flex min-w-0 items-center gap-2 text-xs text-slate-500">
+                  <span className="shrink-0 rounded-md bg-slate-100 px-2 py-0.5 font-medium text-slate-700">
                     {lead.source?.name || "Direct"}
                   </span>
                   <span className="truncate">
@@ -158,161 +164,160 @@ export default function LeadsTable({
                 <div className="flex shrink-0 items-center gap-1">
                   <Link
                     to={`/leads/${lead.id}`}
-                    className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 text-xs font-semibold text-brand-700 ring-1 ring-brand-200"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50/50 px-3 text-xs font-semibold text-brand-700 transition hover:bg-brand-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
                   >
-                    <Sparkles className="h-3.5 w-3.5" />
+                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Profile</span>
                   </Link>
                   <button
                     type="button"
                     onClick={() => onEdit(lead)}
-                    title="Edit Lead"
-                    className="rounded-lg p-1.5 text-slate-600 hover:bg-white hover:text-slate-900"
+                    aria-label={`Edit ${lead.name}`}
+                    className={`${iconBtn} hover:bg-slate-100 hover:text-slate-900`}
                   >
-                    <Pencil className="h-4 w-4" />
+                    <Pencil className="h-4 w-4" aria-hidden="true" />
                   </button>
                   {canDelete && (
                     <button
                       type="button"
                       onClick={() => onDelete(lead)}
-                      title="Delete Lead"
-                      className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-100 hover:text-rose-600"
+                      aria-label={`Delete ${lead.name}`}
+                      className={`${iconBtn} hover:bg-rose-50 hover:text-rose-600`}
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </button>
                   )}
                 </div>
               </div>
-            </div>
+            </article>
           );
         })}
       </div>
 
-      {/* Desktop Table */}
+      {/* Desktop table */}
       <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs md:block">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/90 text-xs font-semibold tracking-wider text-slate-500 uppercase">
-                <th className="px-3 py-3 whitespace-nowrap xl:px-4">Client</th>
-                <th className="px-3 py-3 whitespace-nowrap xl:px-4">Stage</th>
-                <th className="px-3 py-3 whitespace-nowrap xl:px-4">
-                  Budget &amp; Areas
+              <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
+                <th scope="col" className="px-4 py-3 whitespace-nowrap">
+                  Client
                 </th>
-                <th className="px-3 py-3 whitespace-nowrap xl:px-4">Source</th>
-                <th className="hidden px-3 py-3 whitespace-nowrap xl:table-cell xl:px-4">
+                <th scope="col" className="px-4 py-3 whitespace-nowrap">
+                  Stage
+                </th>
+                <th scope="col" className="px-4 py-3 whitespace-nowrap">
+                  Budget &amp; areas
+                </th>
+                <th scope="col" className="px-4 py-3 whitespace-nowrap">
+                  Source
+                </th>
+                <th
+                  scope="col"
+                  className="hidden px-4 py-3 whitespace-nowrap xl:table-cell"
+                >
                   Owner
                 </th>
-                <th className="px-3 py-3 text-right whitespace-nowrap xl:px-4">
-                  Actions
+                <th
+                  scope="col"
+                  className="px-4 py-3 text-right whitespace-nowrap"
+                >
+                  <span className="sr-only">Actions</span>
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200/70">
+            <tbody className="divide-y divide-slate-100">
               {leads.map((lead) => {
-                const statusStyle =
-                  LEAD_STATUS_CONFIG[lead.status] || LEAD_STATUS_CONFIG.INQUIRY;
-                const rowStyle =
-                  ROW_STYLE_BY_STATUS[lead.status] ||
-                  "border-l-4 border-l-slate-300 bg-white hover:bg-slate-50";
                 const areasText = lead.preferredAreas?.length
                   ? lead.preferredAreas.map((pa) => pa.area.name).join(", ")
-                  : "Any Area";
+                  : "Any area";
 
                 return (
-                  <tr key={lead.id} className={`group transition ${rowStyle}`}>
-                    <td className="px-3 py-3.5 xl:px-4">
+                  <tr key={lead.id} className="transition hover:bg-slate-50/70">
+                    <td className="px-4 py-3.5">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-xs font-bold text-brand-700 shadow-2xs ring-1 ring-slate-200/80">
-                          {lead.name.charAt(0).toUpperCase()}
-                        </div>
+                        <Avatar name={lead.name} size="sm" />
                         <div className="min-w-0">
                           <Link
                             to={`/leads/${lead.id}`}
-                            className="block truncate font-semibold text-slate-900 hover:text-brand-600"
+                            className="block max-w-[200px] truncate font-semibold text-slate-900 hover:text-brand-600"
                           >
                             {lead.name}
                           </Link>
-                          <div className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-600">
-                            <Phone className="h-3 w-3 shrink-0 text-slate-400" />
+                          <a
+                            href={`tel:${lead.phone}`}
+                            className="mt-0.5 inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-800"
+                          >
+                            <Phone
+                              className="h-3 w-3 shrink-0"
+                              aria-hidden="true"
+                            />
                             <span dir="ltr">{lead.phone}</span>
-                          </div>
+                          </a>
                         </div>
                       </div>
                     </td>
 
-                    <td className="px-3 py-3.5 whitespace-nowrap xl:px-4">
-                      <select
-                        aria-label={`Change status for ${lead.name}`}
-                        value={lead.status}
-                        onChange={(e) =>
-                          onQuickStatusChange(
-                            lead.id,
-                            e.target.value as LeadStatus,
-                          )
-                        }
-                        className={`rounded-full border px-2.5 py-1 text-xs font-semibold transition focus:outline-none ${statusStyle.badge}`}
-                      >
-                        {LEAD_STAGES_ORDER.map((st) => (
-                          <option
-                            key={st}
-                            value={st}
-                            className="bg-white text-slate-900"
-                          >
-                            {LEAD_STATUS_CONFIG[st].label}
-                          </option>
-                        ))}
-                      </select>
+                    <td className="px-4 py-3.5 whitespace-nowrap">
+                      <StageSelect lead={lead} onChange={onQuickStatusChange} />
                     </td>
 
-                    <td className="px-3 py-3.5 xl:px-4">
-                      <p className="text-xs font-semibold whitespace-nowrap text-slate-800">
+                    <td className="px-4 py-3.5">
+                      <p className="text-xs font-semibold whitespace-nowrap text-slate-900">
                         {formatBudget(lead.budgetMin, lead.budgetMax)}
                       </p>
-                      <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-600">
-                        <MapPin className="h-3 w-3 shrink-0 text-slate-400" />
+                      <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-500">
+                        <MapPin
+                          className="h-3 w-3 shrink-0"
+                          aria-hidden="true"
+                        />
                         <span className="max-w-[160px] truncate">
                           {areasText}
                         </span>
                       </p>
                     </td>
 
-                    <td className="px-3 py-3.5 whitespace-nowrap xl:px-4">
-                      <span className="inline-flex rounded-lg bg-white px-2.5 py-1 text-xs font-medium text-slate-700 ring-1 ring-slate-200/80">
+                    <td className="px-4 py-3.5 whitespace-nowrap">
+                      <span className="inline-flex rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
                         {lead.source?.name || "Direct"}
                       </span>
                     </td>
 
-                    <td className="hidden px-3 py-3.5 text-xs font-medium whitespace-nowrap text-slate-700 xl:table-cell xl:px-4">
+                    <td className="hidden px-4 py-3.5 text-xs font-medium whitespace-nowrap text-slate-700 xl:table-cell">
                       {lead.owner?.name || "Unassigned"}
                     </td>
 
-                    <td className="px-3 py-3.5 text-right whitespace-nowrap xl:px-4">
+                    <td className="px-4 py-3.5 text-right whitespace-nowrap">
                       <div className="inline-flex items-center justify-end gap-1">
                         <Link
                           to={`/leads/${lead.id}`}
-                          title="View Profile & Smart Matches"
-                          className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1.5 text-xs font-semibold text-brand-700 ring-1 ring-brand-200 transition hover:bg-brand-50"
+                          title="View profile & smart matches"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-brand-200 bg-brand-50/50 px-2.5 text-xs font-semibold text-brand-700 transition hover:bg-brand-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
                         >
-                          <Sparkles className="h-3.5 w-3.5" />
+                          <Sparkles
+                            className="h-3.5 w-3.5"
+                            aria-hidden="true"
+                          />
                           <span className="hidden xl:inline">Profile</span>
                         </Link>
                         <button
                           type="button"
                           onClick={() => onEdit(lead)}
-                          title="Edit Lead"
-                          className="rounded-lg p-1.5 text-slate-600 transition hover:bg-white hover:text-slate-900"
+                          title="Edit lead"
+                          aria-label={`Edit ${lead.name}`}
+                          className={`${iconBtn} hover:bg-slate-100 hover:text-slate-900`}
                         >
-                          <Pencil className="h-4 w-4" />
+                          <Pencil className="h-4 w-4" aria-hidden="true" />
                         </button>
                         {canDelete && (
                           <button
                             type="button"
                             onClick={() => onDelete(lead)}
-                            title="Delete Lead"
-                            className="rounded-lg p-1.5 text-slate-500 transition hover:bg-rose-100 hover:text-rose-600"
+                            title="Delete lead"
+                            aria-label={`Delete ${lead.name}`}
+                            className={`${iconBtn} hover:bg-rose-50 hover:text-rose-600`}
                           >
-                            <Trash2 className="h-4 w-4" />
+                            <Trash2 className="h-4 w-4" aria-hidden="true" />
                           </button>
                         )}
                       </div>

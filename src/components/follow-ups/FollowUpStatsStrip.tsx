@@ -9,11 +9,14 @@ import {
   type FollowUpStatus,
 } from "../../store/slices/followUpsApiSlice";
 
+/** "TODAY" = follow-ups whose due date falls today (date range, not a status) */
+export type FollowUpFilter = "ALL" | "TODAY" | FollowUpStatus;
+
 interface FollowUpStatsStripProps {
   stats?: FollowUpStats;
   isLoading: boolean;
-  selectedStatus: "ALL" | FollowUpStatus;
-  onSelectStatus: (status: "ALL" | FollowUpStatus) => void;
+  selectedStatus: FollowUpFilter;
+  onSelectStatus: (status: FollowUpFilter) => void;
 }
 
 interface StatCard {
@@ -22,7 +25,7 @@ interface StatCard {
   shortLabel: string;
   value: number;
   /** undefined => informational card (not a status filter) */
-  filterStatus?: FollowUpStatus;
+  filterStatus?: Exclude<FollowUpFilter, "ALL">;
   icon: typeof Clock;
   idle: string;
   dot: string;
@@ -58,13 +61,14 @@ export default function FollowUpStatsStrip({
       label: "Due today",
       shortLabel: "Today",
       value: stats?.dueToday ?? 0,
+      filterStatus: "TODAY",
       icon: CalendarClock,
-      idle: "border-slate-200 bg-white",
+      idle: "border-slate-200 bg-white hover:border-sky-300",
       dot: "bg-sky-500",
-      active: "",
+      active: "border-sky-400 bg-sky-100/80 ring-2 ring-sky-200",
       iconWrap: "bg-sky-100/80 text-sky-600",
       valueColor: "text-sky-700",
-      ring: "",
+      ring: "focus-visible:ring-sky-300",
     },
     {
       // Amber to match the PENDING badge/icon used on the cards below
