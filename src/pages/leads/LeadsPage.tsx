@@ -14,6 +14,7 @@ import { showNotification } from "../../store/slices/uiSlice";
 import { LEAD_STATUS_CONFIG, LEAD_STAGES_ORDER } from "../../common/constants";
 import LeadsTable from "../../components/leads/LeadsTable";
 import LeadFormModal from "../../components/leads/LeadFormModal";
+import LeadsStageStrip from "../../components/leads/LeadsStageStrip";
 import PaginationBar from "../../common/ui/PaginationBar";
 
 const ALL_STAGES: ("ALL" | LeadStatus)[] = ["ALL", ...LEAD_STAGES_ORDER];
@@ -133,9 +134,14 @@ export default function LeadsPage() {
     setIsModalOpen(true);
   };
 
+  const hasSearchOrSourceFilter = Boolean(debouncedSearch || selectedSourceId);
   const hasFilters = Boolean(
-    selectedStatus !== "ALL" || selectedSourceId || debouncedSearch,
+    selectedStatus !== "ALL" || hasSearchOrSourceFilter,
   );
+
+  const headerBadgeText = hasSearchOrSourceFilter
+    ? `${totalCount} ${totalCount === 1 ? "match" : "matches"}`
+    : `${overview?.kpis.totalLeads ?? totalCount} Total`;
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -145,8 +151,14 @@ export default function LeadsPage() {
           <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
             Leads Pipeline
           </h1>
-          <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-700">
-            {totalCount}
+          <span
+            className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold tabular-nums ${
+              hasSearchOrSourceFilter
+                ? "bg-amber-50 text-amber-700 ring-1 ring-amber-200/80"
+                : "bg-brand-50 text-brand-700"
+            }`}
+          >
+            {headerBadgeText}
           </span>
         </div>
         <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
@@ -193,7 +205,7 @@ export default function LeadsPage() {
             type="button"
             onClick={handleResetFilters}
             title="Reset all filters"
-            className="inline-flex h-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 px-2 text-slate-600 hover:bg-slate-50"
+            className="inline-flex h-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 px-2 text-slate-600 transition hover:bg-slate-50"
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </button>
@@ -210,50 +222,16 @@ export default function LeadsPage() {
         </button>
       </div>
 
-      {/* Row 2: Stage Pills (Stacked on mobile, inline on lg+) */}
-      <div className="flex gap-1.5 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-wrap lg:overflow-visible">
-        {ALL_STAGES.map((stage) => {
-          const isActive = selectedStatus === stage;
-          const count = getStageCount(stage);
-          const label =
-            stage === "ALL" ? "All Leads" : LEAD_STATUS_CONFIG[stage].label;
-          const activeClass =
-            stage === "ALL"
-              ? "border-brand-600 bg-brand-50 text-brand-700"
-              : LEAD_STATUS_CONFIG[stage].activeTab;
-
-          return (
-            <button
-              key={stage}
-              type="button"
-              onClick={() => {
-                setSelectedStatus(stage);
-                setPage(1);
-              }}
-              className={`flex shrink-0 flex-col items-center justify-center rounded-xl border px-2.5 py-1.5 text-center transition lg:h-9 lg:flex-row lg:gap-2 lg:px-3 lg:py-0 ${
-                isActive
-                  ? `${activeClass} shadow-2xs`
-                  : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-              }`}
-            >
-              <span className="text-[11px] leading-tight font-semibold whitespace-nowrap lg:text-xs">
-                {label}
-              </span>
-              {count !== null && (
-                <span
-                  className={`mt-0.5 rounded-full px-1.5 text-[10px] leading-tight font-bold tabular-nums lg:mt-0 lg:text-[11px] ${
-                    isActive
-                      ? "bg-white/85 text-slate-900"
-                      : "bg-slate-100 text-slate-600"
-                  }`}
-                >
-                  {count}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
+      {/* Row 2: Single-row Stage Strip across all viewports */}
+      <LeadsStageStrip
+        stages={ALL_STAGES}
+        selectedStatus={selectedStatus}
+        getStageCount={getStageCount}
+        onSelectStatus={(stage) => {
+          setSelectedStatus(stage);
+          setPage(1);
+        }}
+      />
 
       {/* Table / Cards Content */}
       {isLoading ? (
