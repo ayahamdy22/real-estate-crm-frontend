@@ -19,6 +19,26 @@ import { useAppDispatch } from "../../store/store";
 import { showNotification } from "../../store/slices/uiSlice";
 import { validatePassword } from "../../common/utils";
 
+const normalizePhone = (phone: string) => phone.replace(/[\s()-]/g, "").trim();
+
+const validatePhone = (raw: string): string => {
+  const clean = normalizePhone(raw);
+  if (!clean) return "";
+  if (clean.startsWith("+20")) {
+    return /^\+201[0125]\d{8}$/.test(clean)
+      ? ""
+      : "Invalid Egyptian international number (e.g. +201000000000).";
+  }
+  if (clean.startsWith("+")) {
+    return /^\+[1-9]\d{6,14}$/.test(clean)
+      ? ""
+      : "Invalid international phone number (must start with + and 7–15 digits).";
+  }
+  return /^01[0125]\d{8}$/.test(clean)
+    ? ""
+    : "Enter a valid Egyptian mobile (010/011/012/015 + 8 digits) or international number (+...).";
+};
+
 export default function ProfileSettingsTab() {
   const dispatch = useAppDispatch();
   const { data: profile, isLoading } = useGetMyProfileQuery();
@@ -30,6 +50,7 @@ export default function ProfileSettingsTab() {
 
   const [profileForm, setProfileForm] = useState({ name: "", phone: "" });
   const [profileError, setProfileError] = useState("");
+  const [phoneError, setPhoneError] = useState("");
 
   const [passwordForm, setPasswordForm] = useState({
     currentPassword: "",
@@ -45,6 +66,7 @@ export default function ProfileSettingsTab() {
         name: profile.name || "",
         phone: profile.phone || "",
       });
+      setPhoneError("");
     }
   }, [profile]);
 
@@ -52,17 +74,28 @@ export default function ProfileSettingsTab() {
     e.preventDefault();
     setProfileError("");
 
-    if (profileForm.name.trim().length < 2) {
+    const trimmedName = profileForm.name.trim();
+    if (trimmedName.length < 2) {
       setProfileError("Name must be at least 2 characters.");
       return;
     }
 
+    const phoneValidationMsg = validatePhone(profileForm.phone);
+    if (phoneValidationMsg) {
+      setPhoneError(phoneValidationMsg);
+      setProfileError(phoneValidationMsg);
+      return;
+    }
+
+    const cleanPhone = normalizePhone(profileForm.phone);
+
     try {
       await updateProfile({
-        name: profileForm.name.trim(),
-        phone: profileForm.phone.trim(),
+        name: trimmedName,
+        phone: cleanPhone,
       }).unwrap();
 
+      setPhoneError("");
       dispatch(
         showNotification({
           type: "success",
@@ -84,6 +117,11 @@ export default function ProfileSettingsTab() {
     const pwdValidationError = validatePassword(passwordForm.newPassword, true);
     if (pwdValidationError) {
       setPasswordError(pwdValidationError);
+      return;
+    }
+
+    if (passwordForm.newPassword === passwordForm.currentPassword) {
+      setPasswordError("New password must be different from current password.");
       return;
     }
 
@@ -127,11 +165,12 @@ export default function ProfileSettingsTab() {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 items-start">
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
       {/* Personal Details Form */}
       <form
         onSubmit={handleProfileSubmit}
-        className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs space-y-5"
+        noValidate
+        className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs"
       >
         <div className="flex items-center justify-between gap-2">
           <div>
@@ -144,14 +183,17 @@ export default function ProfileSettingsTab() {
           </div>
           {profile?.role && (
             <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700">
-              <ShieldCheck className="h-3.5 w-3.5" />
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{profile.role.replace(/_/g, " ")}</span>
             </span>
           )}
         </div>
 
         {profileError && (
-          <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700">
+          <div
+            role="alert"
+            className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700"
+          >
             {profileError}
           </div>
         )}
@@ -162,7 +204,10 @@ export default function ProfileSettingsTab() {
               Full Name *
             </label>
             <div className="relative">
-              <User className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <User
+                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+                aria-hidden="true"
+              />
               <input
                 type="text"
                 required
@@ -180,7 +225,10 @@ export default function ProfileSettingsTab() {
               Email Address (Read-only)
             </label>
             <div className="relative">
-              <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Mail
+                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+                aria-hidden="true"
+              />
               <input
                 type="email"
                 dir="ltr"
@@ -196,18 +244,34 @@ export default function ProfileSettingsTab() {
               Phone Number
             </label>
             <div className="relative">
-              <Phone className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Phone
+                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+                aria-hidden="true"
+              />
               <input
-                type="text"
+                type="tel"
+                inputMode="tel"
                 dir="ltr"
                 value={profileForm.phone}
-                onChange={(e) =>
-                  setProfileForm({ ...profileForm, phone: e.target.value })
-                }
+                onChange={(e) => {
+                  const next = e.target.value.replace(/[^\d+\s()-]/g, "");
+                  setProfileForm({ ...profileForm, phone: next });
+                  if (phoneError) setPhoneError(validatePhone(next));
+                }}
+                onBlur={() => setPhoneError(validatePhone(profileForm.phone))}
                 placeholder="+20 100 000 0000"
-                className="w-full rounded-xl border border-slate-200 py-2.5 pr-3 pl-10 text-sm focus:border-brand-600 focus:outline-none"
+                className={`w-full rounded-xl border py-2.5 pr-3 pl-10 text-sm focus:outline-none ${
+                  phoneError
+                    ? "border-rose-400 bg-rose-50/40 focus:border-rose-500"
+                    : "border-slate-200 focus:border-brand-600"
+                }`}
               />
             </div>
+            {phoneError && (
+              <p className="mt-1 text-xs font-medium text-rose-600">
+                {phoneError}
+              </p>
+            )}
           </div>
         </div>
 
@@ -218,9 +282,9 @@ export default function ProfileSettingsTab() {
             className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-700 disabled:opacity-60"
           >
             {isUpdatingProfile ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             ) : (
-              <Save className="h-4 w-4" />
+              <Save className="h-4 w-4" aria-hidden="true" />
             )}
             <span>Save Profile</span>
           </button>
@@ -230,12 +294,13 @@ export default function ProfileSettingsTab() {
       {/* Change Password Form */}
       <form
         onSubmit={handlePasswordSubmit}
-        className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs space-y-5"
+        noValidate
+        className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs"
       >
         <div className="flex items-center justify-between gap-2">
           <div>
             <h2 className="text-lg font-bold text-slate-900">
-              Security & Password
+              Security &amp; Password
             </h2>
             <p className="mt-0.5 text-xs text-slate-500">
               Must be at least 6 English characters with uppercase, lowercase,
@@ -249,12 +314,12 @@ export default function ProfileSettingsTab() {
           >
             {showPasswords ? (
               <>
-                <EyeOff className="h-3.5 w-3.5" />
+                <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Hide</span>
               </>
             ) : (
               <>
-                <Eye className="h-3.5 w-3.5" />
+                <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Show</span>
               </>
             )}
@@ -262,7 +327,10 @@ export default function ProfileSettingsTab() {
         </div>
 
         {passwordError && (
-          <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700">
+          <div
+            role="alert"
+            className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700"
+          >
             {passwordError}
           </div>
         )}
@@ -273,7 +341,10 @@ export default function ProfileSettingsTab() {
               Current Password *
             </label>
             <div className="relative">
-              <KeyRound className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <KeyRound
+                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+                aria-hidden="true"
+              />
               <input
                 type={showPasswords ? "text" : "password"}
                 dir="ltr"
@@ -295,7 +366,10 @@ export default function ProfileSettingsTab() {
               New Password *
             </label>
             <div className="relative">
-              <KeyRound className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <KeyRound
+                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+                aria-hidden="true"
+              />
               <input
                 type={showPasswords ? "text" : "password"}
                 dir="ltr"
@@ -318,7 +392,10 @@ export default function ProfileSettingsTab() {
               Confirm New Password *
             </label>
             <div className="relative">
-              <KeyRound className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <KeyRound
+                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+                aria-hidden="true"
+              />
               <input
                 type={showPasswords ? "text" : "password"}
                 dir="ltr"
@@ -344,9 +421,9 @@ export default function ProfileSettingsTab() {
             className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-700 disabled:opacity-60"
           >
             {isChangingPassword ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             ) : (
-              <KeyRound className="h-4 w-4" />
+              <KeyRound className="h-4 w-4" aria-hidden="true" />
             )}
             <span>Update Password</span>
           </button>
