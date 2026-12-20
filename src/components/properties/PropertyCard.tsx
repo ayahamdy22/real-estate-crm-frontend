@@ -15,6 +15,8 @@ import {
   PROPERTY_STATUS_CONFIG,
 } from "../../common/constants";
 import { formatCompactPrice, getPropertyImageUrl } from "../../common/utils";
+import { useState } from "react";
+import ConfirmDialog from "../../common/ui/ConfirmDialog";
 
 interface PropertyCardProps {
   property: Property;
@@ -44,6 +46,7 @@ export default function PropertyCard({
       ? property.interactions?.[0]?.lead
       : undefined;
 
+  const [confirmOpen, setConfirmOpen] = useState(false);
   return (
     <div
       onClick={() => onView(property)}
@@ -163,7 +166,7 @@ export default function PropertyCard({
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    onDelete(property);
+                    setConfirmOpen(true);
                   }}
                   title="Delete Property"
                   className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
@@ -175,6 +178,17 @@ export default function PropertyCard({
           </div>
         </div>
       </div>
+      <ConfirmDialog
+        isOpen={confirmOpen}
+        title="Delete property"
+        description={`Are you sure you want to delete "${property.title}"?`}
+        confirmLabel="Delete"
+        onCancel={() => setConfirmOpen(false)}
+        onConfirm={() => {
+          setConfirmOpen(false);
+          onDelete(property);
+        }}
+      />
     </div>
   );
 }

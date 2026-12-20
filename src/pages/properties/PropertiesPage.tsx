@@ -85,11 +85,6 @@ export default function PropertiesPage() {
   };
 
   const handleDelete = async (property: Property) => {
-    if (
-      !window.confirm(`Are you sure you want to delete "${property.title}"?`)
-    ) {
-      return;
-    }
     try {
       await deleteProperty(property.id).unwrap();
       dispatch(

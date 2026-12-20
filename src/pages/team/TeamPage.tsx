@@ -12,7 +12,10 @@ import { useAppDispatch, useAppSelector } from "../../store/store";
 import { showNotification } from "../../store/slices/uiSlice";
 import PaginationBar from "../../common/ui/PaginationBar";
 import TeamMemberFormModal from "../../components/team/TeamMemberFormModal";
-import TeamMemberRow from "../../components/team/TeamMemberRow";
+import TeamMemberRow, {
+  TeamTableHeader,
+} from "../../components/team/TeamMemberRow";
+import ConfirmDialog from "../../common/ui/ConfirmDialog";
 
 const selectClass =
   "h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 shadow-2xs focus:border-brand-600 focus:ring-2 focus:ring-brand-100 focus:outline-none";
@@ -27,6 +30,7 @@ export default function TeamPage() {
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState<UserRole | "">("");
   const [statusFilter, setStatusFilter] = useState<UserStatus | "">("");
+  const [memberToDelete, setMemberToDelete] = useState<TeamMember | null>(null);
   const [modal, setModal] = useState<{
     open: boolean;
     member: TeamMember | null;
@@ -92,8 +96,10 @@ export default function TeamPage() {
     }
   };
 
-  const handleDelete = async (m: TeamMember) => {
-    if (!window.confirm(`Remove "${m.name}" from the team?`)) return;
+  const handleConfirmDelete = async () => {
+    if (!memberToDelete) return;
+    const m = memberToDelete;
+    setMemberToDelete(null);
     try {
       await deleteUser(m.id).unwrap();
       notify("success", `${m.name} has been removed from the team.`);
@@ -106,8 +112,29 @@ export default function TeamPage() {
     }
   };
 
+  const renderMember = (m: TeamMember) => {
+    const isSelf = m.id === currentUser?.id;
+    const canEdit =
+      canManage && !(m.role === "OWNER" && currentUser?.role !== "OWNER");
+    return (
+      <TeamMemberRow
+        key={m.id}
+        member={m}
+        isSelf={isSelf}
+        canEdit={canEdit}
+        canDelete={canEdit && !isSelf && m.role !== "OWNER"}
+        showActions={canManage}
+        onEdit={(member) => setModal({ open: true, member })}
+        onDelete={(member) => setMemberToDelete(member)}
+        onToggleStatus={handleToggleStatus}
+      />
+    );
+  };
+
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-5 sm:space-y-6">
+    // min-w-0 + max-w-full stop this page from widening its flex parent,
+    // which is what caused the page-level horizontal scrollbar.
+    <div className="mx-auto w-full max-w-7xl min-w-0 space-y-5 sm:space-y-6">
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -127,7 +154,8 @@ export default function TeamPage() {
           <button
             type="button"
             onClick={() => setModal({ open: true, member: null })}
-            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-brand-600 px-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 sm:px-4"
+            aria-label="Add member"
+            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-brand-600 px-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 sm:px-4"
           >
             <UserPlus className="h-4 w-4" aria-hidden="true" />
             <span className="sm:hidden">Add</span>
@@ -136,6 +164,7 @@ export default function TeamPage() {
         )}
       </header>
 
+      {/* Toolbar */}
       <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-3">
         <div className="relative col-span-2 min-w-0 sm:flex-1">
           <Search
@@ -172,7 +201,7 @@ export default function TeamPage() {
             setRoleFilter(e.target.value as UserRole | "");
             setPage(1);
           }}
-          className={`${selectClass} sm:w-44 sm:shrink-0`}
+          className={`${selectClass} sm:w-40 sm:shrink-0 lg:w-44`}
         >
           <option value="">All roles</option>
           <option value="OWNER">Owner</option>
@@ -188,7 +217,7 @@ export default function TeamPage() {
             setStatusFilter(e.target.value as UserStatus | "");
             setPage(1);
           }}
-          className={`${selectClass} sm:w-44 sm:shrink-0`}
+          className={`${selectClass} sm:w-40 sm:shrink-0 lg:w-44`}
         >
           <option value="">All statuses</option>
           <option value="ACTIVE">Active</option>
@@ -200,7 +229,7 @@ export default function TeamPage() {
           <button
             type="button"
             onClick={resetFilters}
-            className="col-span-2 inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-sm font-semibold text-slate-600 shadow-2xs transition hover:bg-slate-50 sm:col-span-1"
+            className="col-span-2 inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-sm font-semibold text-slate-600 shadow-2xs transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 sm:col-span-1"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             <span>Reset</span>
@@ -208,6 +237,7 @@ export default function TeamPage() {
         )}
       </div>
 
+      {/* Content */}
       {isLoading ? (
         <div className="space-y-3" aria-busy="true">
           {[1, 2, 3, 4].map((n) => (
@@ -230,96 +260,46 @@ export default function TeamPage() {
               ? "Try a different name, role, or status."
               : "Start building your sales team by adding your first member."}
           </p>
-          <button
-            type="button"
-            onClick={
-              hasFilters
-                ? resetFilters
-                : () => setModal({ open: true, member: null })
-            }
-            className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-          >
-            {hasFilters ? (
-              <>
-                <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                <span>Reset filters</span>
-              </>
-            ) : (
-              <>
-                <UserPlus className="h-4 w-4" aria-hidden="true" />
-                <span>Add member</span>
-              </>
-            )}
-          </button>
+          {(hasFilters || canManage) && (
+            <button
+              type="button"
+              onClick={
+                hasFilters
+                  ? resetFilters
+                  : () => setModal({ open: true, member: null })
+              }
+              className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+            >
+              {hasFilters ? (
+                <>
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                  <span>Reset filters</span>
+                </>
+              ) : (
+                <>
+                  <UserPlus className="h-4 w-4" aria-hidden="true" />
+                  <span>Add member</span>
+                </>
+              )}
+            </button>
+          )}
         </div>
       ) : (
         <div
           aria-live="polite"
-          className={isFetching ? "opacity-60 transition-opacity" : ""}
+          className={`min-w-0 ${isFetching ? "opacity-60 transition-opacity" : ""}`}
         >
-          <div className="space-y-3 md:hidden">
-            {members.map((m) => {
-              const isSelf = m.id === currentUser?.id;
-              const canEdit =
-                canManage &&
-                !(m.role === "OWNER" && currentUser?.role !== "OWNER");
-              return (
-                <TeamMemberRow
-                  key={m.id}
-                  member={m}
-                  variant="card"
-                  isSelf={isSelf}
-                  canEdit={canEdit}
-                  canDelete={canEdit && !isSelf && m.role !== "OWNER"}
-                  onEdit={(member) => setModal({ open: true, member })}
-                  onDelete={handleDelete}
-                  onToggleStatus={handleToggleStatus}
-                />
-              );
-            })}
-          </div>
-
-          <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs md:block">
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-left text-sm">
-                <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
-                    <th className="px-4 py-3 whitespace-nowrap">Member</th>
-                    <th className="px-4 py-3 whitespace-nowrap">Role</th>
-                    <th className="px-4 py-3 whitespace-nowrap">Status</th>
-                    <th className="px-4 py-3 whitespace-nowrap">
-                      Assigned leads
-                    </th>
-                    <th className="px-4 py-3 whitespace-nowrap">Last login</th>
-                    {canManage && (
-                      <th className="px-4 py-3 text-right whitespace-nowrap">
-                        <span className="sr-only">Actions</span>
-                      </th>
-                    )}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {members.map((m) => {
-                    const isSelf = m.id === currentUser?.id;
-                    const canEdit =
-                      canManage &&
-                      !(m.role === "OWNER" && currentUser?.role !== "OWNER");
-                    return (
-                      <TeamMemberRow
-                        key={m.id}
-                        member={m}
-                        variant="row"
-                        isSelf={isSelf}
-                        canEdit={canEdit}
-                        canDelete={canEdit && !isSelf && m.role !== "OWNER"}
-                        onEdit={(member) => setModal({ open: true, member })}
-                        onDelete={handleDelete}
-                        onToggleStatus={handleToggleStatus}
-                      />
-                    );
-                  })}
-                </tbody>
-              </table>
+          {/* Phones: separate cards. md and up: one joined table whose rows
+              are grids, so every column stays visible with no horizontal
+              scrolling (same 6 columns, widths relax on wide screens). */}
+          <div
+            role="table"
+            aria-label="Team members"
+            className="md:overflow-hidden md:rounded-2xl md:border md:border-slate-200 md:bg-white md:shadow-2xs"
+          >
+            <TeamTableHeader showActions={canManage} />
+            <div role="rowgroup" className="space-y-3 md:space-y-0">
+              {members.map((m) => renderMember(m))}
             </div>
           </div>
         </div>
@@ -344,6 +324,16 @@ export default function TeamPage() {
         currentUserRole={currentUser?.role}
         isSelf={modal.member?.id === currentUser?.id}
         onClose={() => setModal({ open: false, member: null })}
+      />
+      <ConfirmDialog
+        isOpen={Boolean(memberToDelete)}
+        title="Remove team member"
+        description={
+          memberToDelete ? `Remove "${memberToDelete.name}" from the team?` : ""
+        }
+        confirmLabel="Remove"
+        onCancel={() => setMemberToDelete(null)}
+        onConfirm={handleConfirmDelete}
       />
     </div>
   );

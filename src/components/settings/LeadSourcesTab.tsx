@@ -10,6 +10,7 @@ import {
 import { useAppDispatch } from "../../store/store";
 import { showNotification } from "../../store/slices/uiSlice";
 import PaginationBar from "../../common/ui/PaginationBar";
+import ConfirmDialog from "../../common/ui/ConfirmDialog";
 import CatalogHeaderToolbar, {
   type ActiveStatusFilter,
 } from "./CatalogHeaderToolbar";
@@ -26,6 +27,7 @@ export default function LeadSourcesTab() {
   const [editingSource, setEditingSource] = useState<LeadSource | null>(null);
   const [form, setForm] = useState({ name: "", isActive: true });
   const [formError, setFormError] = useState("");
+  const [sourceToDelete, setSourceToDelete] = useState<LeadSource | null>(null);
 
   const isSearching = searchInput.trim().length > 0;
 
@@ -43,7 +45,8 @@ export default function LeadSourcesTab() {
     useCreateLeadSourceMutation();
   const [updateLeadSource, { isLoading: isUpdating }] =
     useUpdateLeadSourceMutation();
-  const [deleteLeadSource] = useDeleteLeadSourceMutation();
+  const [deleteLeadSource, { isLoading: isDeleting }] =
+    useDeleteLeadSourceMutation();
   const isSubmitting = isCreating || isUpdating;
 
   const sources = useMemo(() => {
@@ -135,13 +138,13 @@ export default function LeadSourcesTab() {
     }
   };
 
-  const handleDelete = async (source: LeadSource) => {
-    if (!window.confirm(`Are you sure you want to delete "${source.name}"?`)) {
-      return;
-    }
+  const handleConfirmDelete = async () => {
+    if (!sourceToDelete) return;
+    const target = sourceToDelete;
 
     try {
-      await deleteLeadSource(source.id).unwrap();
+      await deleteLeadSource(target.id).unwrap();
+      setSourceToDelete(null);
       dispatch(
         showNotification({
           type: "success",
@@ -149,6 +152,7 @@ export default function LeadSourcesTab() {
         }),
       );
     } catch (err: unknown) {
+      setSourceToDelete(null);
       const msg =
         (err as { data?: { message?: string } })?.data?.message ||
         "Cannot delete this source if it is linked to existing leads. You can deactivate it instead.";
@@ -269,7 +273,7 @@ export default function LeadSourcesTab() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleDelete(source)}
+                    onClick={() => setSourceToDelete(source)}
                     title="Delete source"
                     className="rounded-lg p-1.5 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600"
                   >
@@ -288,6 +292,20 @@ export default function LeadSourcesTab() {
         totalCount={totalCount}
         itemLabel="sources"
         onPageChange={setPage}
+      />
+
+      <ConfirmDialog
+        isOpen={Boolean(sourceToDelete)}
+        title="Delete lead source"
+        description={
+          sourceToDelete
+            ? `Are you sure you want to delete "${sourceToDelete.name}"?`
+            : ""
+        }
+        confirmLabel="Delete"
+        isLoading={isDeleting}
+        onCancel={() => setSourceToDelete(null)}
+        onConfirm={handleConfirmDelete}
       />
 
       {isModalOpen && (

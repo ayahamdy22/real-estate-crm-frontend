@@ -39,16 +39,17 @@ export default function CatalogHeaderToolbar({
               {totalCount}
             </span>
           </div>
-          <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>
+          <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">{subtitle}</p>
         </div>
 
+        {/* Grows with the screen: 36px phone, 40px tablet, 44px desktop */}
         <button
           type="button"
           onClick={onAddClick}
           aria-label={addButtonLabel}
-          className="inline-flex h-9 shrink-0 items-center justify-center gap-1 rounded-xl bg-brand-600 px-3 text-xs font-semibold whitespace-nowrap text-white shadow-sm transition hover:bg-brand-700 sm:h-10 sm:px-1"
+          className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-3.5 text-xs font-semibold whitespace-nowrap text-white shadow-sm transition hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 sm:h-10 sm:px-4 sm:text-sm lg:h-11 lg:gap-2 lg:px-6 lg:text-[15px]"
         >
-          <Plus className="h-4 w-3 shrink-0" aria-hidden="true" />
+          <Plus className="h-4 w-4 shrink-0 lg:h-5 lg:w-5" aria-hidden="true" />
           <span className="sm:hidden">Add</span>
           <span className="hidden sm:inline">{addButtonLabel}</span>
         </button>
@@ -66,6 +67,7 @@ export default function CatalogHeaderToolbar({
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={searchPlaceholder}
+            aria-label={searchPlaceholder}
             className="w-full rounded-xl border border-slate-200 bg-slate-50/60 py-2 pr-8 pl-9 text-xs text-slate-800 placeholder-slate-400 focus:border-brand-600 focus:bg-white focus:outline-none [&::-webkit-search-cancel-button]:hidden"
           />
           {search && (
@@ -95,6 +97,7 @@ export default function CatalogHeaderToolbar({
                 key={status}
                 type="button"
                 onClick={() => onStatusFilterChange(status)}
+                aria-pressed={isSelected}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                   isSelected
                     ? "bg-white text-slate-900 shadow-2xs"

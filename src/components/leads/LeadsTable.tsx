@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 import { Phone, MapPin, Pencil, Trash2, Users, Sparkles } from "lucide-react";
 import { type Lead, type LeadStatus } from "../../store/slices/leadsApiSlice";
 import { LEAD_STATUS_CONFIG, LEAD_STAGES_ORDER } from "../../common/constants";
+import { useState } from "react";
+import ConfirmDialog from "../../common/ui/ConfirmDialog";
 
 interface LeadsTableProps {
   leads: Lead[];
@@ -71,6 +73,7 @@ export default function LeadsTable({
   onEdit,
   onDelete,
 }: LeadsTableProps) {
+  const [pendingDelete, setPendingDelete] = useState<Lead | null>(null);
   if (leads.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-14 text-center sm:py-16">
@@ -180,7 +183,7 @@ export default function LeadsTable({
                   {canDelete && (
                     <button
                       type="button"
-                      onClick={() => onDelete(lead)}
+                      onClick={() => setPendingDelete(lead)}
                       aria-label={`Delete ${lead.name}`}
                       className={`${iconBtn} hover:bg-rose-50 hover:text-rose-600`}
                     >
@@ -312,7 +315,7 @@ export default function LeadsTable({
                         {canDelete && (
                           <button
                             type="button"
-                            onClick={() => onDelete(lead)}
+                            onClick={() => setPendingDelete(lead)}
                             title="Delete lead"
                             aria-label={`Delete ${lead.name}`}
                             className={`${iconBtn} hover:bg-rose-50 hover:text-rose-600`}
@@ -329,6 +332,23 @@ export default function LeadsTable({
           </table>
         </div>
       </div>
+      <ConfirmDialog
+        isOpen={Boolean(pendingDelete)}
+        title="Delete lead"
+        description={
+          pendingDelete
+            ? `Are you sure you want to delete "${pendingDelete.name}"? This action cannot be undone.`
+            : ""
+        }
+        confirmLabel="Delete lead"
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => {
+          if (!pendingDelete) return;
+          const target = pendingDelete;
+          setPendingDelete(null);
+          onDelete(target);
+        }}
+      />
     </>
   );
 }

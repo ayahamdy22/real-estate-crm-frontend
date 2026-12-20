@@ -18,6 +18,7 @@ import {
 import { useAppDispatch } from "../../store/store";
 import { showNotification } from "../../store/slices/uiSlice";
 import PaginationBar from "../../common/ui/PaginationBar";
+import ConfirmDialog from "../../common/ui/ConfirmDialog";
 import CatalogHeaderToolbar, {
   type ActiveStatusFilter,
 } from "./CatalogHeaderToolbar";
@@ -39,6 +40,7 @@ export default function AreasTab() {
     isActive: true,
   });
   const [formError, setFormError] = useState("");
+  const [areaToDelete, setAreaToDelete] = useState<Area | null>(null);
 
   const isSearching = searchInput.trim().length > 0;
 
@@ -54,7 +56,7 @@ export default function AreasTab() {
 
   const [createArea, { isLoading: isCreating }] = useCreateAreaMutation();
   const [updateArea, { isLoading: isUpdating }] = useUpdateAreaMutation();
-  const [deleteArea] = useDeleteAreaMutation();
+  const [deleteArea, { isLoading: isDeleting }] = useDeleteAreaMutation();
   const isSubmitting = isCreating || isUpdating;
 
   const areas = useMemo(() => {
@@ -154,17 +156,13 @@ export default function AreasTab() {
     }
   };
 
-  const handleDelete = async (area: Area) => {
-    const linkedProps = area._count?.propertyLocations || 0;
-    const confirmMsg =
-      linkedProps > 0
-        ? `"${area.name}" has ${linkedProps} linked properties, so it will be deactivated instead of permanently deleted. Continue?`
-        : `Are you sure you want to delete "${area.name}"?`;
-
-    if (!window.confirm(confirmMsg)) return;
+  const handleConfirmDelete = async () => {
+    if (!areaToDelete) return;
+    const target = areaToDelete;
 
     try {
-      const res = await deleteArea(area.id).unwrap();
+      const res = await deleteArea(target.id).unwrap();
+      setAreaToDelete(null);
       dispatch(
         showNotification({
           type: "success",
@@ -172,6 +170,7 @@ export default function AreasTab() {
         }),
       );
     } catch {
+      setAreaToDelete(null);
       dispatch(
         showNotification({
           type: "error",
@@ -180,6 +179,8 @@ export default function AreasTab() {
       );
     }
   };
+
+  const linkedPropsCount = areaToDelete?._count?.propertyLocations || 0;
 
   return (
     <div className="space-y-5">
@@ -305,7 +306,7 @@ export default function AreasTab() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleDelete(area)}
+                    onClick={() => setAreaToDelete(area)}
                     title="Delete area"
                     className="rounded-lg p-1.5 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600"
                   >
@@ -324,6 +325,22 @@ export default function AreasTab() {
         totalCount={totalCount}
         itemLabel="areas"
         onPageChange={setPage}
+      />
+
+      <ConfirmDialog
+        isOpen={Boolean(areaToDelete)}
+        title={linkedPropsCount > 0 ? "Deactivate area" : "Delete area"}
+        description={
+          areaToDelete
+            ? linkedPropsCount > 0
+              ? `"${areaToDelete.name}" has ${linkedPropsCount} linked properties, so it will be deactivated instead of permanently deleted. Continue?`
+              : `Are you sure you want to delete "${areaToDelete.name}"?`
+            : ""
+        }
+        confirmLabel={linkedPropsCount > 0 ? "Deactivate" : "Delete"}
+        isLoading={isDeleting}
+        onCancel={() => setAreaToDelete(null)}
+        onConfirm={handleConfirmDelete}
       />
 
       {isModalOpen && (

@@ -94,9 +94,6 @@ export default function LeadsPage() {
   };
 
   const handleDeleteLead = async (lead: Lead) => {
-    if (!window.confirm(`Are you sure you want to delete "${lead.name}"?`)) {
-      return;
-    }
     try {
       await deleteLead(lead.id).unwrap();
       dispatch(
